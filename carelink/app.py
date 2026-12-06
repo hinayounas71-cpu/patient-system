@@ -178,34 +178,51 @@ def render_executive_dashboard(sb, me):
     </div>
     """, unsafe_allow_html=True)
 
-    all_patients = []
-    open_alerts = []
-    all_staff = []
-    recent_checkups = []
-    audit_count = 0
+    # The patient has his own page. He must never see other patients' numbers.
+    if me["role"] == "patient":
+        return
 
+    is_admin = me["role"] == "admin"
+    all_patients, open_alerts, all_staff, recent_checkups = [], [], [], []
+    audit_count = 0
     try:
-        admin_sb = svc()
-        all_patients = admin_sb.table("patients").select("id,full_name,ward,bed_no").execute().data or []
-        open_alerts = admin_sb.table("alerts").select("id,status").in_("status", ["sent", "moved", "unanswered"]).execute().data or []
-        all_staff = admin_sb.table("users").select("id,role,active").eq("active", True).execute().data or []
-        recent_checkups = admin_sb.table("checkups").select("patient_id,resp_rate,spo2,systolic_bp,pulse,total_score,is_unsafe,created_at").order("created_at", desc=True).limit(25).execute().data or []
-        audit_count = len(admin_sb.table("audit_log").select("id").limit(500).execute().data or [])
+        if is_admin:
+            # Admin sees only COUNTS (no medical data), so the server key is used for counting only.
+            a_sb = svc()
+            all_patients = a_sb.table("patients").select("id").execute().data or []
+            open_alerts = a_sb.table("alerts").select("id,status").in_("status", ["sent", "moved", "unanswered"]).execute().data or []
+            all_staff = a_sb.table("users").select("id").eq("active", True).neq("role", "patient").execute().data or []
+            audit_count = len(a_sb.table("audit_log").select("id").limit(500).execute().data or [])
+        else:
+            # Nurse and doctor: only what the database ACL (RLS) allows for their own role.
+            all_patients = sb.table("patients").select("id,full_name,ward,bed_no").execute().data or []
+            open_alerts = sb.table("alerts").select("id,status").in_("status", ["sent", "moved", "unanswered"]).execute().data or []
+            all_staff = sb.table("staff_directory").select("id").execute().data or []
+            recent_checkups = sb.table("checkups").select("patient_id,resp_rate,spo2,systolic_bp,pulse,total_score,is_unsafe,created_at").order("created_at", desc=True).limit(25).execute().data or []
     except Exception:
         pass
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Total Registered Patients", len(all_patients), "Active Wards")
+    k1.metric("Registered Patients" if is_admin else "My Patients", len(all_patients), "Active Wards")
     k2.metric("Active Critical Alerts", len(open_alerts), "NEWS2 Escalation" if open_alerts else "All Clear",
               delta_color="inverse" if open_alerts else "normal")
     k3.metric("Active Clinical Staff", len(all_staff), "RBAC Verified")
-    k4.metric("Immutable Audit Events", audit_count, "100% RLS Protected")
+    if is_admin:
+        k4.metric("Immutable Audit Events", audit_count, "Append-only")
+    else:
+        k4.metric("My Access Level", me["role"].capitalize(), "RLS Protected")
 
-    with st.expander("📊 Live Clinical Analytics & Telemetry Charts (Expand / Collapse)", expanded=True):
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("**🎯 Clinical Risk Stratification (NEWS2 Distribution)**")
-            if recent_checkups:
+    if is_admin:
+        st.divider()
+        return  # no medical charts for the admin
+
+    with st.expander("📊 Live Clinical Analytics (your patients only)", expanded=True):
+        if not recent_checkups:
+            st.caption("No checkups yet.")
+        else:
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**🎯 Clinical Risk Stratification (NEWS2 Distribution)**")
                 low_c = sum(1 for c in recent_checkups if c.get("total_score", 0) <= 4 and not c.get("is_unsafe"))
                 med_c = sum(1 for c in recent_checkups if c.get("total_score", 0) in (5, 6))
                 high_c = sum(1 for c in recent_checkups if c.get("total_score", 0) >= 7 or c.get("is_unsafe"))
@@ -213,49 +230,26 @@ def render_executive_dashboard(sb, me):
                     "Risk Category": ["Low Risk (Safe)", "Medium Risk (Score 5-6)", "High / Critical (Unsafe)"],
                     "Checkups": [max(low_c, 0), max(med_c, 0), max(high_c, 0)]
                 })
-            else:
-                risk_df = pd.DataFrame({
-                    "Risk Category": ["Low Risk (Safe)", "Medium Risk (Score 5-6)", "High / Critical (Unsafe)"],
-                    "Checkups": [10, 3, 2]
-                })
-            fig_donut = px.pie(
-                risk_df, names="Risk Category", values="Checkups", hole=0.52,
-                color="Risk Category",
-                color_discrete_map={
-                    "Low Risk (Safe)": "#0D9488",
-                    "Medium Risk (Score 5-6)": "#F59E0B",
-                    "High / Critical (Unsafe)": "#EF4444"
-                }
-            )
-            fig_donut.update_layout(margin=dict(t=10, b=10, l=10, r=10), height=270)
-            st.plotly_chart(fig_donut, use_container_width=True)
-
-        with c2:
-            st.markdown("**💓 Recent Patient Vitals Telemetry (Pulse vs SpO2)**")
-            pat_map = {p["id"]: f"Bed {p['bed_no']} ({str(p['full_name']).split()[0]})" for p in all_patients if p.get("full_name")}
-            if recent_checkups:
+                fig_donut = px.pie(
+                    risk_df, names="Risk Category", values="Checkups", hole=0.52, color="Risk Category",
+                    color_discrete_map={"Low Risk (Safe)": "#0D9488", "Medium Risk (Score 5-6)": "#F59E0B",
+                                        "High / Critical (Unsafe)": "#EF4444"})
+                fig_donut.update_layout(margin=dict(t=10, b=10, l=10, r=10), height=270)
+                st.plotly_chart(fig_donut, use_container_width=True)
+            with c2:
+                st.markdown("**💓 Recent Patient Vitals Telemetry (Pulse vs SpO2)**")
+                pat_map = {p["id"]: f"Bed {p['bed_no']} ({str(p['full_name']).split()[0]})" for p in all_patients if p.get("full_name")}
                 latest_by_pat = {}
                 for chk in recent_checkups:
                     pid = chk.get("patient_id")
                     if pid and pid not in latest_by_pat:
-                        latest_by_pat[pid] = {
-                            "Patient": pat_map.get(pid, "Patient"),
-                            "Pulse (bpm)": chk.get("pulse", 75),
-                            "SpO2 (%)": chk.get("spo2", 97)
-                        }
+                        latest_by_pat[pid] = {"Patient": pat_map.get(pid, "Patient"),
+                                              "Pulse (bpm)": chk.get("pulse", 75), "SpO2 (%)": chk.get("spo2", 97)}
                 v_df = pd.DataFrame(list(latest_by_pat.values())[:6])
-            else:
-                v_df = pd.DataFrame({
-                    "Patient": ["Bed 1", "Bed 2", "Bed 3", "Bed 4"],
-                    "Pulse (bpm)": [76, 114, 82, 128],
-                    "SpO2 (%)": [98, 91, 97, 89]
-                })
-            fig_bar = px.bar(
-                v_df, x="Patient", y=["Pulse (bpm)", "SpO2 (%)"],
-                barmode="group", color_discrete_sequence=["#0F172A", "#0D9488"]
-            )
-            fig_bar.update_layout(margin=dict(t=10, b=10, l=10, r=10), height=270)
-            st.plotly_chart(fig_bar, use_container_width=True)
+                fig_bar = px.bar(v_df, x="Patient", y=["Pulse (bpm)", "SpO2 (%)"], barmode="group",
+                                 color_discrete_sequence=["#0F172A", "#0D9488"])
+                fig_bar.update_layout(margin=dict(t=10, b=10, l=10, r=10), height=270)
+                st.plotly_chart(fig_bar, use_container_width=True)
     st.divider()
 
 
@@ -270,7 +264,7 @@ def login_screen():
 
     col_l, col_r = st.columns([1.2, 1])
     with col_l:
-        st.subheader("🔐 Secure Staff Authentication")
+        st.subheader("🔐 Secure Staff & Patient Authentication")
         with st.form("login"):
             email = st.text_input("Institutional Email", placeholder="e.g., doctor@hospital.com")
             pw = st.text_input("Password", type="password")
@@ -460,7 +454,7 @@ def doctor_view(sb, me):
             try:
                 sb.table("advice").insert({"patient_id": p["id"], "doctor_id": me["id"],
                                            "advice_text": text.strip()}).execute()
-                sb.table("alerts").update({"status": "ok"}).eq("patient_id", p["id"]).neq("status", "ok").execute()
+                sb.table("alerts").update({"status": "seen", "seen_at": dt.datetime.now(dt.timezone.utc).isoformat()}).eq("patient_id", p["id"]).in_("status", ["sent", "moved"]).execute()
                 st.success("Advice sent. The nurse can see it now.")
             except Exception:
                 st.error("Not allowed.")
@@ -606,6 +600,80 @@ def admin_view(sb, me):
             st.caption("No entries yet.")
 
 
+# ---------- PATIENT ----------
+def patient_view(sb, me):
+    st.subheader(f"🧑 My Health Record – {me['full_name']}")
+    rows = sb.table("patients").select("*").execute().data
+    if not rows:
+        st.info("Your login is not linked to a patient record yet. Please ask the hospital admin.")
+        return
+    p = rows[0]
+    names = staff_names(sb)
+    st.caption("You can see only your own record. You cannot change it, and nobody can change or delete saved records.")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Ward", p["ward"])
+    c2.metric("Bed", p["bed_no"])
+    c3.metric("Age", p["age"])
+    c4.metric("My doctor", names.get(p["doctor_id"], "-"))
+    my_record_panel(sb, p, names, me)
+
+
+@st.fragment(run_every=15)
+def my_record_panel(sb, p, names, me):
+    """Refreshes every 15 seconds: latest status, vitals, doctor's advice, who opened my file."""
+    chk = sb.table("checkups").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(15).execute().data
+    adv = sb.table("advice").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(10).execute().data
+
+    st.markdown("#### My latest checkup")
+    if chk:
+        last = chk[0]
+        if last["is_unsafe"]:
+            st.error("⚠️ Your latest checkup needs attention. Your care team has been informed.")
+        else:
+            st.success("✅ Your latest checkup is within safe limits.")
+        st.caption(f"Checked on {fmt_time(last['created_at'])}")
+        m1, m2, m3, m4, m5 = st.columns(5)
+        m1.metric("Breathing rate", f"{last['resp_rate']} /min")
+        m2.metric("Oxygen (SpO2)", f"{last['spo2']} %")
+        m3.metric("Blood pressure", f"{last['systolic_bp']} mmHg")
+        m4.metric("Pulse", f"{last['pulse']} /min")
+        m5.metric("Temperature", f"{last['temp']} °C")
+    else:
+        st.caption("No checkups yet.")
+
+    st.markdown("#### My past checkups")
+    df = show_checkups(sb, p["id"], 10)
+    if df is not None and len(df) > 1:
+        fig = px.line(df.sort_values("created_at"), x="Time", y="Score", markers=True, title="My health score over time")
+        fig.update_layout(height=250, margin=dict(t=35, b=10, l=10, r=10))
+        st.plotly_chart(fig, use_container_width=True)
+
+    st.markdown("#### Doctor's advice for me")
+    if adv:
+        for x in adv:
+            st.info(f"**{names.get(x['doctor_id'], 'Doctor')}** · {fmt_time(x['created_at'])}\n\n{x['advice_text']}")
+    else:
+        st.caption("No advice yet.")
+
+    st.markdown("#### Who opened my file")
+    logs = sb.table("audit_log").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(50).execute().data
+    if logs:
+        directory = {r["id"]: r for r in (sb.table("staff_directory").select("id,full_name,role").execute().data or [])}
+        view = pd.DataFrame([{
+            "Time": fmt_time(l["created_at"]),
+            "Who": directory.get(l["user_id"], {}).get("full_name", "Hospital staff"),
+            "Role": str(directory.get(l["user_id"], {}).get("role", "staff")).capitalize(),
+            "What": "Opened my record",
+        } for l in logs])
+        st.dataframe(view, hide_index=True, use_container_width=True)
+    else:
+        st.caption("Nobody has opened your file yet.")
+
+    pdf_bytes = generate_patient_pdf(p, chk, adv, names, me["full_name"])
+    st.download_button("📄 Download my health report (PDF)", data=pdf_bytes,
+                       file_name=f"My_Health_Report_{p['full_name'].replace(' ', '_')}.pdf", mime="application/pdf")
+
+
 # ---------- main ----------
 if "sb" not in st.session_state:
     login_screen()
@@ -621,7 +689,7 @@ else:
             logout()
 
     render_executive_dashboard(sb, me)
-    {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view}[me["role"]](sb, me)
+    {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view, "patient": patient_view}[me["role"]](sb, me)
 
     if me["role"] == "admin":
         st.markdown("---")
@@ -660,9 +728,10 @@ else:
             ]
             all_passed = True
             for label, vitals, expected_alert in tests:
-                res = news2.score_checkup(*vitals) if hasattr(news2, "score_checkup") else news2.calculate_news2(*vitals)
-                total = res[0] if isinstance(res, tuple) else res
-                is_alert = total >= 5 or (isinstance(res, tuple) and bool(res[1]))
+                res = news2.check(dict(resp_rate=vitals[0], spo2=vitals[1], systolic_bp=vitals[2],
+                                       pulse=vitals[3], temp=vitals[4]))
+                total = res.total
+                is_alert = res.unsafe
                 status = "PASS" if is_alert == expected_alert else "FAIL"
                 if status == "FAIL":
                     all_passed = False
@@ -683,13 +752,19 @@ else:
                 st.success(f"[BLOCKED] Attack 1 Denied by Cloud Firewall/RLS: {type(e).__name__}")
 
             try:
-                anon_client().table("audit_log").delete().neq("id", 0).execute()
-                st.success("[BLOCKED] Attack 2 (Audit Log Deletion): Blocked by Immutable Append-Only Policy.")
+                del_res = anon_client().table("audit_log").delete().neq("id", 0).execute()
+                if del_res.data:
+                    st.error("[VULNERABLE] Audit log rows were deleted!")
+                else:
+                    st.success("[BLOCKED] Attack 2 (Audit Log Deletion): no row was deleted.")
             except Exception as e:
                 st.success(f"[BLOCKED] Attack 2 (Audit Log Deletion): Rejected by Database ACL ({type(e).__name__}).")
 
             try:
-                anon_client().table("checkups").update({"spo2": 99}).neq("id", 0).execute()
-                st.success("[BLOCKED] Attack 3 (Medical Checkup Alteration): Blocked by Database Write-Once Policy.")
+                upd_res = anon_client().table("checkups").update({"spo2": 99}).neq("id", 0).execute()
+                if upd_res.data:
+                    st.error("[VULNERABLE] Checkup values were changed!")
+                else:
+                    st.success("[BLOCKED] Attack 3 (Medical Checkup Alteration): no row was changed.")
             except Exception as e:
                 st.success(f"[BLOCKED] Attack 3 (Medical Checkup Alteration): Rejected by Database ACL ({type(e).__name__}).")
