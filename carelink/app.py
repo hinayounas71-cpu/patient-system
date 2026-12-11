@@ -8,6 +8,99 @@ from alerts import create_alert, escalate_pending
 
 st.set_page_config(page_title="Patient Handling System", page_icon="🏥", layout="wide")
 
+# ---------- modern medical dashboard styling ----------
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background-color: #f5f7fb;
+            color: #162032;
+        }
+        [data-testid="stSidebar"] {
+            background-color: #ffffff;
+            border-right: 1px solid #e6ebf2;
+        }
+        .care-hero {
+            background: linear-gradient(135deg, #ffffff 0%, #eef4ff 100%);
+            border: 1px solid #e3eaf5;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
+        }
+        .care-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #132238;
+            margin: 0;
+        }
+        .care-sub {
+            font-size: 0.9rem;
+            color: #5b6b82;
+            margin-top: 4px;
+        }
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid #e6ebf2;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 10px rgba(18, 38, 63, 0.03);
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .kpi-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+        div[data-testid="stForm"], div[data-testid="stDataFrame"], div[data-testid="stExpander"] {
+            background-color: #ffffff;
+            border: 1px solid #e6ebf2;
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 2px 10px rgba(18, 38, 63, 0.03);
+        }
+        .stButton > button, .stLinkButton > a {
+            border-radius: 10px;
+            font-weight: 600;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def page_header(title, subtitle):
+    st.markdown(
+        f"""
+        <div class="care-hero">
+            <div class="care-title">{title}</div>
+            <div class="care-sub">{subtitle}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def kpi_row(items):
+    cols = st.columns(len(items))
+    for col, (label, val) in zip(cols, items):
+        col.markdown(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">{label}</div>
+                <div class="kpi-value">{val}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
 
 # ---------- background job: moves unanswered alerts to backup doctor ----------
 @st.cache_resource
@@ -84,25 +177,27 @@ def build_whatsapp_link(patient, message_text):
 
 # ---------- login ----------
 def login_screen():
-    st.title("🏥 Cloud-Based Patient Handling System")
-    st.caption("with ACL and Datasets")
-    with st.form("login"):
-        email = st.text_input("Email")
-        pw = st.text_input("Password", type="password")
-        ok = st.form_submit_button("Login")
-    if ok:
-        try:
-            sb = anon_client()
-            res = sb.auth.sign_in_with_password({"email": email, "password": pw})
-            prof = sb.table("users").select("*").eq("id", res.user.id).execute().data
-            if not prof or not prof[0]["active"]:
-                st.error("This account is not active.")
-                return
-            st.session_state.sb = sb
-            st.session_state.profile = prof[0]
-            st.rerun()
-        except Exception:
-            st.error("Wrong email or password.")
+    page_header("🏥 Cloud-Based Patient Handling System", "Precision Clinical Care Dashboard • ACL & NEWS2 Monitoring")
+    _, center, _ = st.columns([1, 1.4, 1])
+    with center:
+        with st.form("login"):
+            st.markdown("#### Staff Sign In")
+            email = st.text_input("Email")
+            pw = st.text_input("Password", type="password")
+            ok = st.form_submit_button("Login", use_container_width=True)
+        if ok:
+            try:
+                sb = anon_client()
+                res = sb.auth.sign_in_with_password({"email": email, "password": pw})
+                prof = sb.table("users").select("*").eq("id", res.user.id).execute().data
+                if not prof or not prof[0]["active"]:
+                    st.error("This account is not active.")
+                    return
+                st.session_state.sb = sb
+                st.session_state.profile = prof[0]
+                st.rerun()
+            except Exception as e:
+                st.error(f"Login failed: {e}")
 
 
 def logout():
@@ -113,16 +208,25 @@ def logout():
 
 # ---------- NURSE ----------
 def nurse_view(sb, me):
-    st.subheader(f"Nurse screen – {me['ward']}")
+    page_header(f"Nurse Station – {me['ward']}", "Enter patient vitals, monitor NEWS2 risk, and trigger alerts")
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
         st.info("No patients in your ward.")
         return
+
+    open_alerts = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
+    kpi_row([
+        ("Ward", me.get("ward") or "General"),
+        ("Total Patients", len(patients)),
+        ("Active Alerts", len(open_alerts)),
+    ])
+    st.write("")
+
     labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
     p = labels[st.selectbox("Select patient", list(labels))]
     log_open(p["id"])
 
-    left, right = st.columns(2)
+    left, right = st.columns([1.05, 1.25])
     with left:
         st.markdown("#### Enter checkup result")
         with st.form("checkup", clear_on_submit=True):
@@ -131,7 +235,7 @@ def nurse_view(sb, me):
             bp = st.number_input("Systolic BP (mmHg)", 40, 300, 120)
             pulse = st.number_input("Pulse (per min)", 20, 250, 72)
             temp = st.number_input("Temperature (°C)", 30.0, 45.0, 37.0, step=0.1)
-            go = st.form_submit_button("Save checkup")
+            go = st.form_submit_button("Save checkup", use_container_width=True)
         if go:
             vals = dict(resp_rate=int(rr), spo2=int(spo2), systolic_bp=int(bp),
                         pulse=int(pulse), temp=float(temp))
@@ -214,10 +318,20 @@ def show_checkups(sb, patient_id, n=15):
 
 # ---------- DOCTOR ----------
 def doctor_view(sb, me):
-    st.subheader(f"Doctor screen – {me['full_name']}")
+    page_header(f"Welcome back, {me['full_name']}", "Clinical Surveillance, Open Alerts & Nurse Guidance")
 
     sched = sb.table("doctor_schedule").select("*").eq("doctor_id", me["id"]).execute().data
     on_duty = sched[0]["on_duty"] if sched else True
+    patients = sb.table("patients").select("*").order("ward").order("bed_no").execute().data
+    open_rows = sb.table("alerts").select("*").in_("status", ["sent", "moved"]).execute().data
+
+    kpi_row([
+        ("Duty Status", "On Duty" if on_duty else "Off Duty"),
+        ("Assigned / Ward Patients", len(patients)),
+        ("Open Alerts", len(open_rows)),
+    ])
+    st.write("")
+
     new = st.toggle("I am on duty", value=on_duty,
                     help="If you turn this off, alerts go to your backup doctor.")
     if new != on_duty:
@@ -227,7 +341,6 @@ def doctor_view(sb, me):
     alert_panel(sb, me)
 
     st.markdown("#### Patients")
-    patients = sb.table("patients").select("*").order("ward").order("bed_no").execute().data
     if not patients:
         st.info("No patients available to you.")
         return
@@ -248,7 +361,7 @@ def doctor_view(sb, me):
         st.markdown("#### Write advice")
         with st.form("advice", clear_on_submit=True):
             text = st.text_area("Advice for the nurse")
-            go = st.form_submit_button("Send advice")
+            go = st.form_submit_button("Send advice", use_container_width=True)
         if go and text.strip():
             try:
                 sb.table("advice").insert({"patient_id": p["id"], "doctor_id": me["id"],
@@ -288,13 +401,23 @@ def alert_panel(sb, me):
 
 # ---------- ADMIN ----------
 def admin_view(sb, me):
-    st.subheader("Admin screen")
+    page_header("Hospital Administration Console", "Manage staff accounts, WhatsApp alert numbers, patients, schedules & audit logs")
     st.caption("Admin cannot see checkup results or advice.")
+
+    all_users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
+    all_pats = sb.table("patients").select("id").execute().data
+    kpi_row([
+        ("Total Staff Users", len(all_users)),
+        ("Registered Patients", len(all_pats)),
+        ("ACL Security", "2-Level Active"),
+    ])
+    st.write("")
+
     t1, t2, t3, t4 = st.tabs(["Users", "Patients", "Backup doctors", "Audit log"])
     admin = svc()
 
     with t1:
-        users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
+        users = all_users
         st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
@@ -411,7 +534,7 @@ else:
     with st.sidebar:
         st.write(f"**{me['full_name']}**")
         st.caption(f"Role: {me['role']}")
-        if st.button("Logout"):
+        if st.button("Logout", use_container_width=True):
             logout()
     {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view}[me["role"]](sb, me)
     if me["role"] == "admin":
