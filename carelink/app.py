@@ -1,6 +1,7 @@
 import threading, time, datetime as dt
 import urllib.parse
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 from db import anon_client, service_client
 import news2
@@ -8,67 +9,62 @@ from alerts import create_alert, escalate_pending
 
 st.set_page_config(page_title="Patient Handling System", page_icon="🏥", layout="wide")
 
-# ---------- modern medical dashboard styling ----------
+# ---------- dashboard styling ----------
 st.markdown(
     """
     <style>
         .stApp {
-            background-color: #f5f7fb;
-            color: #162032;
+            background: linear-gradient(180deg, #f3f6fb 0%, #eef2f8 100%);
+            color: #132033;
         }
         [data-testid="stSidebar"] {
             background-color: #ffffff;
-            border-right: 1px solid #e6ebf2;
+            border-right: 1px solid #e2e8f0;
         }
-        .care-hero {
-            background: linear-gradient(135deg, #ffffff 0%, #eef4ff 100%);
-            border: 1px solid #e3eaf5;
-            border-radius: 16px;
-            padding: 18px 22px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 16px rgba(18, 38, 63, 0.04);
-        }
-        .care-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #132238;
-            margin: 0;
-        }
-        .care-sub {
-            font-size: 0.9rem;
-            color: #5b6b82;
-            margin-top: 4px;
-        }
-        .kpi-card {
+        .top-banner {
             background: #ffffff;
-            border: 1px solid #e6ebf2;
+            border: 1px solid #e2e8f0;
+            border-left: 6px solid #2563eb;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .stat-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 14px;
             padding: 14px 16px;
-            box-shadow: 0 2px 10px rgba(18, 38, 63, 0.03);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
         }
-        .kpi-label {
-            font-size: 0.78rem;
-            font-weight: 600;
+        .stat-title {
+            font-size: 0.76rem;
+            font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
         }
-        .kpi-value {
-            font-size: 1.45rem;
-            font-weight: 700;
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: 800;
             color: #0f172a;
+            margin-top: 2px;
+        }
+        .stat-tag {
+            display: inline-block;
             margin-top: 4px;
-        }
-        div[data-testid="stForm"], div[data-testid="stDataFrame"], div[data-testid="stExpander"] {
-            background-color: #ffffff;
-            border: 1px solid #e6ebf2;
-            border-radius: 14px;
-            padding: 12px;
-            box-shadow: 0 2px 10px rgba(18, 38, 63, 0.03);
-        }
-        .stButton > button, .stLinkButton > a {
-            border-radius: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
             font-weight: 600;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        div[data-testid="stForm"], div[data-testid="stDataFrame"] {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
         }
     </style>
     """,
@@ -76,26 +72,27 @@ st.markdown(
 )
 
 
-def page_header(title, subtitle):
+def banner(title, subtitle):
     st.markdown(
         f"""
-        <div class="care-hero">
-            <div class="care-title">{title}</div>
-            <div class="care-sub">{subtitle}</div>
+        <div class="top-banner">
+            <div style="font-size:1.45rem;font-weight:800;color:#0f172a;">{title}</div>
+            <div style="font-size:0.88rem;color:#475569;margin-top:3px;">{subtitle}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def kpi_row(items):
-    cols = st.columns(len(items))
-    for col, (label, val) in zip(cols, items):
-        col.markdown(
+def stat_cards(cards):
+    cols = st.columns(len(cards))
+    for c, (title, num, tag) in zip(cols, cards):
+        c.markdown(
             f"""
-            <div class="kpi-card">
-                <div class="kpi-label">{label}</div>
-                <div class="kpi-value">{val}</div>
+            <div class="stat-box">
+                <div class="stat-title">{title}</div>
+                <div class="stat-num">{num}</div>
+                <div class="stat-tag">{tag}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -175,13 +172,50 @@ def build_whatsapp_link(patient, message_text):
         return None, None
 
 
+def render_vitals_graphs(df, patient_name):
+    """Renders interactive NEWS2 risk trend + vital sign overview charts."""
+    if df is None or df.empty:
+        return
+    ordered = df.sort_values("created_at").reset_index(drop=True)
+
+    fig1 = go.Figure()
+    fig1.add_trace(go.Scatter(
+        x=ordered["Time"], y=ordered["Score"],
+        mode="lines+markers", name="NEWS2 Score",
+        line=dict(color="#2563eb", width=3),
+        marker=dict(size=8, color="#f97316"),
+        fill="tozeroy", fillcolor="rgba(37, 99, 235, 0.12)"
+    ))
+    fig1.add_hline(y=5, line_dash="dash", line_color="#dc2626", annotation_text="Unsafe Threshold (5)")
+    fig1.update_layout(
+        title=f"NEWS2 Risk Trend – {patient_name}",
+        height=270, margin=dict(l=20, r=20, t=42, b=20),
+        paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc"
+    )
+    st.plotly_chart(fig1, use_container_width=True)
+
+    latest = ordered.iloc[-1]
+    fig2 = go.Figure()
+    fig2.add_trace(go.Bar(
+        x=["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"],
+        y=[latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]],
+        marker_color=["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#ef4444"],
+        name="Latest Reading"
+    ))
+    fig2.update_layout(
+        title="Latest Vitals Snapshot",
+        height=260, margin=dict(l=20, r=20, t=42, b=20),
+        paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc"
+    )
+    st.plotly_chart(fig2, use_container_width=True)
+
+
 # ---------- login ----------
 def login_screen():
-    page_header("🏥 Cloud-Based Patient Handling System", "Precision Clinical Care Dashboard • ACL & NEWS2 Monitoring")
-    _, center, _ = st.columns([1, 1.4, 1])
-    with center:
+    banner("🏥 Cloud-Based Patient Handling System", "with ACL and Datasets • Real-Time Clinical Dashboard")
+    _, c, _ = st.columns([1, 1.3, 1])
+    with c:
         with st.form("login"):
-            st.markdown("#### Staff Sign In")
             email = st.text_input("Email")
             pw = st.text_input("Password", type="password")
             ok = st.form_submit_button("Login", use_container_width=True)
@@ -197,7 +231,7 @@ def login_screen():
                 st.session_state.profile = prof[0]
                 st.rerun()
             except Exception as e:
-                st.error(f"Login failed: {e}")
+                st.error(f"Wrong email or password. ({e})")
 
 
 def logout():
@@ -208,17 +242,17 @@ def logout():
 
 # ---------- NURSE ----------
 def nurse_view(sb, me):
-    page_header(f"Nurse Station – {me['ward']}", "Enter patient vitals, monitor NEWS2 risk, and trigger alerts")
+    banner(f"Nurse screen – {me['ward']}", "Live Vitals Monitoring, NEWS2 Risk Alerts & WhatsApp Dispatch")
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
         st.info("No patients in your ward.")
         return
 
-    open_alerts = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
-    kpi_row([
-        ("Ward", me.get("ward") or "General"),
-        ("Total Patients", len(patients)),
-        ("Active Alerts", len(open_alerts)),
+    open_al = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
+    stat_cards([
+        ("Ward", me.get("ward") or "Ward", "Active Unit"),
+        ("Patients", len(patients), "Assigned Beds"),
+        ("Open Alerts", len(open_al), "Live Monitor"),
     ])
     st.write("")
 
@@ -226,7 +260,7 @@ def nurse_view(sb, me):
     p = labels[st.selectbox("Select patient", list(labels))]
     log_open(p["id"])
 
-    left, right = st.columns([1.05, 1.25])
+    left, right = st.columns([1, 1.35])
     with left:
         st.markdown("#### Enter checkup result")
         with st.form("checkup", clear_on_submit=True):
@@ -269,7 +303,7 @@ def nurse_view(sb, me):
 
 @st.fragment(run_every=10)
 def live_panel(sb, p):
-    """Refreshes every 10 seconds: red warning, doctor's advice, latest checkups."""
+    """Refreshes every 10 seconds: red warning, doctor's advice, graphs & latest checkups."""
     al = sb.table("alerts").select("*").eq("patient_id", p["id"]) \
         .order("sent_at", desc=True).limit(1).execute().data
     if al:
@@ -296,8 +330,10 @@ def live_panel(sb, p):
     else:
         st.caption("No advice yet.")
 
-    st.markdown("#### Latest checkups")
-    show_checkups(sb, p["id"], 6)
+    st.markdown("#### Latest checkups & charts")
+    df = show_checkups(sb, p["id"], 10)
+    if df is not None and not df.empty:
+        render_vitals_graphs(df, p["full_name"])
 
 
 def show_checkups(sb, patient_id, n=15):
@@ -318,17 +354,17 @@ def show_checkups(sb, patient_id, n=15):
 
 # ---------- DOCTOR ----------
 def doctor_view(sb, me):
-    page_header(f"Welcome back, {me['full_name']}", "Clinical Surveillance, Open Alerts & Nurse Guidance")
+    banner(f"Doctor screen – {me['full_name']}", "Duty Control, Escalation Alerts, Vitals Analytics & Clinical Advice")
 
     sched = sb.table("doctor_schedule").select("*").eq("doctor_id", me["id"]).execute().data
     on_duty = sched[0]["on_duty"] if sched else True
     patients = sb.table("patients").select("*").order("ward").order("bed_no").execute().data
     open_rows = sb.table("alerts").select("*").in_("status", ["sent", "moved"]).execute().data
 
-    kpi_row([
-        ("Duty Status", "On Duty" if on_duty else "Off Duty"),
-        ("Assigned / Ward Patients", len(patients)),
-        ("Open Alerts", len(open_rows)),
+    stat_cards([
+        ("Duty Status", "On Duty" if on_duty else "Off Duty", "Shift Control"),
+        ("Patients", len(patients), "Ward & Assigned"),
+        ("Open Alerts", len(open_rows), "Needs Review"),
     ])
     st.write("")
 
@@ -355,8 +391,8 @@ def doctor_view(sb, me):
     with c1:
         st.markdown(f"**{p['full_name']}**, age {p['age']}")
         df = show_checkups(sb, p["id"], 15)
-        if df is not None and len(df) > 1:
-            st.line_chart(df.sort_values("created_at").set_index("Time")["Score"])
+        if df is not None and not df.empty:
+            render_vitals_graphs(df, p["full_name"])
     with c2:
         st.markdown("#### Write advice")
         with st.form("advice", clear_on_submit=True):
@@ -401,15 +437,15 @@ def alert_panel(sb, me):
 
 # ---------- ADMIN ----------
 def admin_view(sb, me):
-    page_header("Hospital Administration Console", "Manage staff accounts, WhatsApp alert numbers, patients, schedules & audit logs")
+    banner("Admin screen", "Staff Accounts, WhatsApp Numbers, Patients, Backup Schedules & Audit Log")
     st.caption("Admin cannot see checkup results or advice.")
 
-    all_users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
-    all_pats = sb.table("patients").select("id").execute().data
-    kpi_row([
-        ("Total Staff Users", len(all_users)),
-        ("Registered Patients", len(all_pats)),
-        ("ACL Security", "2-Level Active"),
+    users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
+    pats_all = sb.table("patients").select("id").execute().data
+    stat_cards([
+        ("Total Users", len(users), "Doctors, Nurses & Admin"),
+        ("Patients", len(pats_all), "Registered Beds"),
+        ("Security", "2-Level ACL", "Role + RLS Active"),
     ])
     st.write("")
 
@@ -417,7 +453,6 @@ def admin_view(sb, me):
     admin = svc()
 
     with t1:
-        users = all_users
         st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
