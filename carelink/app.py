@@ -1,6 +1,5 @@
 import threading, time, datetime as dt
 import urllib.parse
-import requests
 import pandas as pd
 import streamlit as st
 from db import anon_client, service_client
@@ -54,47 +53,33 @@ def fmt_time(ts):
     return pd.to_datetime(ts).tz_convert("Asia/Karachi").strftime("%d %b %H:%M")
 
 
-def send_whatsapp_alert(phone, api_key, message):
-    if not phone or not api_key:
-        return False
-    try:
-        clean_phone = "".join(ch for ch in str(phone) if ch.isdigit())
-        encoded_msg = urllib.parse.quote(str(message))
-        url = f"https://api.callmebot.com/whatsapp.php?phone={clean_phone}&text={encoded_msg}&apikey={str(api_key).strip()}"
-        resp = requests.get(url, timeout=10)
-        return resp.status_code == 200
-    except Exception:
-        return False
-
-
-def notify_doctor_whatsapp(patient, checkup_res):
-    """Sends WhatsApp alert to assigned doctor (or backup doctor if off-duty)."""
+def build_whatsapp_link(patient, message_text):
+    """Creates a direct wa.me click-to-chat link for the assigned or backup doctor."""
     try:
         sb_admin = svc()
         doc_id = patient.get("doctor_id")
         if not doc_id:
-            return False
+            return None, None
 
         sched = sb_admin.table("doctor_schedule").select("*").eq("doctor_id", doc_id).execute().data
         target_doc_id = doc_id
         if sched and not sched[0].get("on_duty", True) and sched[0].get("backup_doctor_id"):
             target_doc_id = sched[0]["backup_doctor_id"]
 
-        doc_rows = sb_admin.table("users").select("full_name,whatsapp_phone,whatsapp_apikey") \
+        doc_rows = sb_admin.table("users").select("full_name,whatsapp_phone") \
             .eq("id", target_doc_id).execute().data
-        if not doc_rows:
-            return False
+        if not doc_rows or not doc_rows[0].get("whatsapp_phone"):
+            return None, None
 
         doc = doc_rows[0]
-        msg = (
-            f"🚨 NEWS2 ALERT ({patient.get('ward')} Bed {patient.get('bed_no')})\n"
-            f"Patient: {patient.get('full_name')}\n"
-            f"Score: {checkup_res.total} (Max single: {checkup_res.max_single})\n"
-            f"Summary: {checkup_res.summary}"
-        )
-        return send_whatsapp_alert(doc.get("whatsapp_phone"), doc.get("whatsapp_apikey"), msg)
+        clean_phone = "".join(ch for ch in str(doc["whatsapp_phone"]) if ch.isdigit())
+        if not clean_phone:
+            return None, None
+
+        encoded_msg = urllib.parse.quote(str(message_text))
+        return f"https://wa.me/{clean_phone}?text={encoded_msg}", doc["full_name"]
     except Exception:
-        return False
+        return None, None
 
 
 # ---------- login ----------
@@ -161,9 +146,16 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
-                wa_sent = notify_doctor_whatsapp(p, r)
-                wa_note = " WhatsApp alert sent." if wa_sent else ""
-                st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}.{wa_note}")
+                st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}")
+                wa_msg = (
+                    f"🚨 NEWS2 ALERT ({p.get('ward')} Bed {p.get('bed_no')})\n"
+                    f"Patient: {p.get('full_name')}\n"
+                    f"Score: {r.total} (Max single: {r.max_single})\n"
+                    f"Summary: {r.summary}"
+                )
+                wa_url, doc_name = build_whatsapp_link(p, wa_msg)
+                if wa_url:
+                    st.link_button(f"📲 Send WhatsApp Alert to {doc_name}", wa_url)
             else:
                 st.success(f"Saved. Safe (score {r.total}). No alert.")
 
@@ -184,6 +176,11 @@ def live_panel(sb, p):
             st.warning(f"⏳ Alert waiting for doctor: {a['message']}")
         else:
             st.success("Doctor has seen the alert.")
+
+        if a["status"] in ("sent", "moved", "unanswered"):
+            wa_url, doc_name = build_whatsapp_link(p, f"🚨 PATIENT ALERT: {a['message']}")
+            if wa_url:
+                st.link_button(f"📲 Open WhatsApp Alert ({doc_name})", wa_url)
 
     st.markdown("#### Doctor's advice")
     adv = sb.table("advice").select("*").eq("patient_id", p["id"]) \
@@ -297,7 +294,7 @@ def admin_view(sb, me):
     admin = svc()
 
     with t1:
-        users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,whatsapp_apikey,active").execute().data
+        users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
         st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
@@ -324,18 +321,13 @@ def admin_view(sb, me):
             m = {u["full_name"]: u for u in users}
             who = m[st.selectbox("User", list(m))]
             wa_phone = st.text_input(
-                "WhatsApp number (with country code, e.g. 923001234567)",
+                "WhatsApp number (with country code, e.g. 923160725133)",
                 value=who.get("whatsapp_phone") or ""
-            )
-            wa_key = st.text_input(
-                "CallMeBot API key",
-                value=who.get("whatsapp_apikey") or ""
             )
             c1, c2 = st.columns(2)
             if c1.button("Save WhatsApp"):
                 sb.table("users").update({
-                    "whatsapp_phone": wa_phone.strip() or None,
-                    "whatsapp_apikey": wa_key.strip() or None
+                    "whatsapp_phone": wa_phone.strip() or None
                 }).eq("id", who["id"]).execute()
                 st.success("Saved.")
             if c2.button("Deactivate user" if who["active"] else "Activate user"):
