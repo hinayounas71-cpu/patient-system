@@ -12,6 +12,11 @@ try:
 except Exception:
     _external_pulse_stage = None
 
+try:
+    from citycare_deck import render_citycare_deck as _render_citycare_deck
+except Exception:
+    _render_citycare_deck = None
+
 st.set_page_config(
     page_title="CareLink OS — Patient Handling System",
     page_icon="🏥",
@@ -628,6 +633,56 @@ def nurse_view(sb, me):
         ("Open Alerts", len(open_al), "Live Monitor"),
     ])
     st.write("")
+
+    if _render_citycare_deck is not None:
+        latest_rows = (
+            sb.table("checkups")
+            .select("pulse,systolic_bp,spo2,resp_rate,total_score")
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+            .data
+        )
+        latest_adv = sb.table("advice").select("advice_text").order("created_at", desc=True).limit(1).execute().data
+        q_rows = (
+            sb.table("alerts")
+            .select("message,status,sent_at")
+            .in_("status", ["sent", "moved", "unanswered"])
+            .order("sent_at", desc=True)
+            .limit(4)
+            .execute()
+            .data
+        )
+        v_dict = (
+            {
+                "pulse": latest_rows[0]["pulse"],
+                "bp": latest_rows[0]["systolic_bp"],
+                "spo2": latest_rows[0]["spo2"],
+                "rr": latest_rows[0]["resp_rate"],
+                "score": latest_rows[0]["total_score"],
+            }
+            if latest_rows
+            else {"pulse": 72, "bp": 120, "spo2": 98, "rr": 18, "score": 0}
+        )
+        queue_items = [
+            {
+                "label": r.get("message", "Alert")[:34],
+                "tag": f"Status: {r.get('status', 'open')}",
+                "age": fmt_time(r["sent_at"]) if r.get("sent_at") else "Live",
+                "urgent": r.get("status") == "unanswered",
+            }
+            for r in q_rows
+        ]
+        _render_citycare_deck(
+            f"Good Morning, {me['full_name']}",
+            f"Live operations at {ward_name} • Cloud Patient Handling System",
+            len(patients),
+            len(open_al),
+            v_dict,
+            queue_items,
+            latest_adv[0]["advice_text"] if latest_adv else None,
+            occupancy_pct=min(100, len(patients) * 10),
+        )
 
     st.markdown('<div class="section-card"><div class="section-label">Patient Roster Selection</div>', unsafe_allow_html=True)
     labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
