@@ -44,7 +44,7 @@ st.markdown("""
 # ---------- WHATSAPP (CALLMEBOT) & ALERT SOUND HELPERS ----------
 def send_whatsapp_alert(phone: str, message: str):
     if not phone:
-        return False, "No WhatsApp phone saved for doctor"
+        return False, "No WhatsApp phone saved"
     api_key = str(st.secrets.get("CALLMEBOT_API_KEY", "")).strip()
     if not api_key:
         return False, "CALLMEBOT_API_KEY missing in Streamlit Secrets"
@@ -526,7 +526,7 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
-                wp_ok, wp_info = False, "Skipped"
+                wp_results = []
                 try:
                     admin_sb = svc()
                     doc_id = p.get("doctor_id")
@@ -534,17 +534,28 @@ def nurse_view(sb, me):
                     target_doc_id = doc_id
                     if sched_rows and not sched_rows[0].get("on_duty", True) and sched_rows[0].get("backup_doctor_id"):
                         target_doc_id = sched_rows[0]["backup_doctor_id"]
-                    doc_rows = admin_sb.table("users").select("whatsapp_phone").eq("id", target_doc_id).execute().data or []
-                    wp_phone = doc_rows[0].get("whatsapp_phone") if doc_rows else None
+
+                    recipient_ids = list(dict.fromkeys(
+                        uid for uid in [target_doc_id, p.get("nurse_id"), me.get("id")] if uid
+                    ))
                     msg = f"ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
-                    wp_ok, wp_info = send_whatsapp_alert(wp_phone, msg)
+                    for uid in recipient_ids:
+                        u_rows = admin_sb.table("users").select("full_name,role,whatsapp_phone").eq("id", uid).execute().data or []
+                        if not u_rows:
+                            continue
+                        u = u_rows[0]
+                        ok, info = send_whatsapp_alert(u.get("whatsapp_phone"), msg)
+                        wp_results.append((u.get("role") or u.get("full_name"), ok, info))
                 except Exception as e:
-                    wp_info = str(e)
-                st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}")
-                if wp_ok:
-                    st.toast("WhatsApp alert sent to doctor.")
-                else:
-                    st.warning(f"WhatsApp not sent ({wp_info})")
+                    wp_results.append(("system", False, str(e)))
+
+                st.error(f"UNSAFE (score {r.total}). Alert sent: {r.summary}")
+                sent_roles = [role for role, ok, _ in wp_results if ok]
+                failed = [f"{role}: {info}" for role, ok, info in wp_results if not ok]
+                if sent_roles:
+                    st.toast(f"WhatsApp sent to {', '.join(sent_roles)}.")
+                if failed:
+                    st.warning("WhatsApp not sent (" + " | ".join(failed) + ")")
                 if st.session_state.get("sound_alerts", True):
                     play_alert_sound()
             else:
