@@ -1,3 +1,4 @@
+import html as _html
 import streamlit.components.v1 as components
 
 
@@ -21,12 +22,15 @@ def render_citycare_deck(
     glow = "#ef4444" if is_crit else "#22d3ee"
     glow_soft = "rgba(239, 68, 68, 0.28)" if is_crit else "rgba(34, 211, 238, 0.30)"
 
+    safe_greeting = _html.escape(str(greeting_title or ""))
+    safe_subtitle = _html.escape(str(subtitle or ""))
+
     queue_html = ""
     if queue_items:
         for item in queue_items[:4]:
-            label = str(item.get("label", "Patient")).replace("<", "&lt;")
-            tag = str(item.get("tag", "NEWS2 Alert")).replace("<", "&lt;")
-            age = str(item.get("age", "Live")).replace("<", "&lt;")
+            label = _html.escape(str(item.get("label", "Patient")))
+            tag = _html.escape(str(item.get("tag", "NEWS2 Alert")))
+            age = _html.escape(str(item.get("age", "Live")))
             dot = "#ef4444" if item.get("urgent") else "#f59e0b"
             queue_html += f"""
             <div class="q-item">
@@ -48,11 +52,8 @@ def render_citycare_deck(
         </div>
         """
 
-    safe_advice = (
-        (advice_text or "No recent doctor advice. Cloud NEWS2 & backup escalation active.")
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
+    safe_advice = _html.escape(
+        str(advice_text or "No recent doctor advice. Cloud NEWS2 & backup escalation active.")
     )
     occ = max(0, min(100, int(occupancy_pct)))
     offset = 226 - (226 * occ / 100.0)
@@ -62,6 +63,8 @@ def render_citycare_deck(
     <!DOCTYPE html>
     <html>
     <head>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
       <style>
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }}
         body {{ background: transparent; color: #e2e8f0; }}
@@ -75,13 +78,14 @@ def render_citycare_deck(
         }}
         .top-bar {{
           display: flex; justify-content: space-between; align-items: center;
-          margin-bottom: 14px;
+          margin-bottom: 14px; gap: 12px;
         }}
         .title {{ font-size: 1.25rem; font-weight: 800; color: #f8fafc; }}
         .sub {{ font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }}
         .pill {{
           padding: 5px 12px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
           color: {glow}; background: rgba(15, 23, 42, 0.85); border: 1px solid {glow};
+          white-space: nowrap;
         }}
         .hero-grid {{
           display: grid;
@@ -123,6 +127,11 @@ def render_citycare_deck(
         .holo-svg {{
           width: 230px; height: 215px;
           filter: drop-shadow(0 0 18px {glow_soft});
+          animation: pulsePod 2.8s ease-in-out infinite;
+        }}
+        @keyframes pulsePod {{
+          0%, 100% {{ transform: translateY(0px) scale(1); }}
+          50% {{ transform: translateY(-4px) scale(1.02); }}
         }}
         .pod-caption {{
           font-size: 0.75rem; color: #cbd5e1; letter-spacing: 0.04em;
@@ -187,8 +196,8 @@ def render_citycare_deck(
       <div class="frame">
         <div class="top-bar">
           <div>
-            <div class="title">{greeting_title}</div>
-            <div class="sub">{subtitle}</div>
+            <div class="title">{safe_greeting}</div>
+            <div class="sub">{safe_subtitle}</div>
           </div>
           <div class="pill">NEWS2 {score} • Cloud Active</div>
         </div>
@@ -197,12 +206,12 @@ def render_citycare_deck(
           <div class="stack">
             <div class="panel">
               <div class="p-lbl">Patient Overview <span class="live-chip">● Live</span></div>
-              <div class="num-big">{total_patients}</div>
+              <div class="num-big">{int(total_patients)}</div>
               <div class="muted">Active monitored profiles</div>
             </div>
             <div class="panel" style="border-color: rgba(245, 158, 11, 0.35);">
               <div class="p-lbl" style="color:#f59e0b;">Critical Alerts</div>
-              <div class="num-warn">{critical_alerts}</div>
+              <div class="num-warn">{int(critical_alerts)}</div>
               <div class="muted">Patients need attention</div>
             </div>
           </div>
@@ -223,18 +232,13 @@ def render_citycare_deck(
                       <stop offset="100%" stop-color="#082f49" stop-opacity="0.1"/>
                     </radialGradient>
                   </defs>
-                  <!-- Top emitter -->
                   <ellipse cx="120" cy="24" rx="58" ry="9" fill="#0f172a" stroke="{glow}" stroke-width="1.5"/>
-                  <!-- Glass cylinder walls -->
                   <path d="M62 24 L62 178 C62 192 178 192 178 178 L178 24" stroke="url(#podGlass)" stroke-width="2" fill="url(#podGlass)" fill-opacity="0.22"/>
-                  <!-- Orbital rings -->
                   <ellipse cx="120" cy="110" rx="68" ry="18" stroke="{glow}" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="6 5"/>
-                  <!-- 3D Cloud Telemetry Node -->
                   <path d="M78 128 H162 C175 128 184 119 184 107 C184 96 175 87 164 86 C159 73 147 64 133 64 C117 64 104 74 100 88 C97 87 94 87 91 87 C77 87 67 97 67 110 C67 120 72 128 78 128 Z"
                         fill="url(#cloudCore)" stroke="#e0f2fe" stroke-width="1.8"/>
                   <polyline points="82,107 102,107 111,91 122,123 134,99 145,107 160,107"
                             stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <!-- Pedestal base -->
                   <ellipse cx="120" cy="182" rx="76" ry="17" fill="#061322" stroke="{glow}" stroke-width="2"/>
                   <ellipse cx="120" cy="182" rx="46" ry="9" fill="{glow}" fill-opacity="0.28"/>
                 </svg>
@@ -308,4 +312,4 @@ def render_citycare_deck(
     </body>
     </html>
     """
-    components.html(html, height=495, scrolling=False)
+    components.html(html, height=560, scrolling=False)
