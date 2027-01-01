@@ -23,7 +23,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------- clean command-center styling (no login bg image / no NameError) ----------
+# ---------- UVO-Health inspired clean medical SaaS UI ----------
 st.markdown(
     """
     <style>
@@ -33,35 +33,40 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         header[data-testid="stHeader"] {
-            background: rgba(5, 11, 20, 0.95) !important;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+            background: rgba(244, 247, 251, 0.94) !important;
+            border-bottom: 1px solid #e2e8f0;
         }
         .stApp {
             background:
-                radial-gradient(900px 420px at 8% -5%, rgba(34, 211, 238, 0.14), transparent 60%),
-                radial-gradient(760px 380px at 95% 0%, rgba(14, 165, 233, 0.14), transparent 55%),
-                #050b14 !important;
-            color: #f1f5f9;
+                radial-gradient(780px 340px at 78% 8%, rgba(45, 212, 191, 0.14), transparent 60%),
+                radial-gradient(640px 320px at 18% 92%, rgba(56, 189, 248, 0.12), transparent 60%),
+                #f4f7fb !important;
+            color: #0f172a;
         }
         .block-container {
-            padding-top: 3.2rem !important;
+            padding-top: 3.1rem !important;
             padding-bottom: 2.0rem !important;
             max-width: 1420px;
         }
+
+        /* Left Sidebar (White SaaS rail) */
         [data-testid="stSidebar"] {
-            background: #07111e;
-            border-right: 1px solid rgba(56, 189, 248, 0.18);
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
         }
         [data-testid="stSidebar"] > div:first-child {
-            padding-top: 1.2rem;
+            padding-top: 1.25rem;
+        }
+        [data-testid="stSidebar"] * {
+            color: #334155;
         }
 
-        /* Top Command Header */
+        /* Top Header Card */
         .cl-header {
-            background: linear-gradient(120deg, #071628 0%, #09283d 55%, #073344 100%);
-            border: 1px solid rgba(34, 211, 238, 0.28);
-            color: #f8fafc;
-            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+            border-radius: 18px;
             padding: 16px 22px;
             margin-top: 4px;
             margin-bottom: 14px;
@@ -69,24 +74,23 @@ st.markdown(
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            overflow: visible;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
         }
         .cl-title {
             font-size: 1.38rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: #ffffff;
+            color: #0f172a;
         }
         .cl-sub {
             font-size: 0.85rem;
-            color: #94a3b8;
+            color: #64748b;
             margin-top: 3px;
         }
         .cl-chip {
-            background: rgba(34, 211, 238, 0.14);
-            border: 1px solid rgba(34, 211, 238, 0.45);
-            color: #22d3ee;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
             padding: 6px 13px;
             border-radius: 999px;
             font-size: 0.76rem;
@@ -96,104 +100,99 @@ st.markdown(
 
         /* KPI Cards */
         .stat-box {
-            position: relative;
-            overflow: visible;
-            background: linear-gradient(180deg, rgba(10, 22, 38, 0.96) 0%, rgba(6, 13, 24, 0.98) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.18);
-            border-top: 3px solid #22d3ee;
-            border-radius: 14px;
-            padding: 14px 16px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 15px 18px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
         }
         .stat-title {
             font-size: 0.72rem;
             font-weight: 700;
-            color: #94a3b8;
+            color: #64748b;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.07em;
         }
         .stat-num {
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             font-weight: 800;
-            color: #f8fafc;
-            margin-top: 3px;
+            color: #0f172a;
+            margin-top: 4px;
             font-variant-numeric: tabular-nums;
         }
         .stat-tag {
             display: inline-block;
-            margin-top: 5px;
-            padding: 2px 9px;
+            margin-top: 6px;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 0.7rem;
             font-weight: 700;
-            background: rgba(34, 211, 238, 0.14);
-            color: #22d3ee;
+            background: #eef2ff;
+            color: #4338ca;
         }
 
         /* Section Cards & Sidebar Brand */
         .section-card {
-            background: #081320;
-            border: 1px solid rgba(56, 189, 248, 0.18);
-            border-radius: 14px;
-            padding: 14px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 15px 18px;
             margin-bottom: 12px;
-            overflow: visible;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
         }
         .section-card:empty {
             display: none;
         }
         .section-label {
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 800;
-            color: #f8fafc;
+            color: #0f172a;
             margin-bottom: 8px;
         }
         .carelink-brand {
-            background: rgba(34, 211, 238, 0.08);
-            border: 1px solid rgba(34, 211, 238, 0.28);
-            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
             padding: 12px 14px;
             margin-bottom: 14px;
         }
         .carelink-mark {
             display: inline-block;
-            background: #22d3ee;
-            color: #04202b;
+            background: #10b981;
+            color: #ffffff;
             font-weight: 900;
-            border-radius: 7px;
+            border-radius: 8px;
             padding: 2px 8px;
             margin-right: 8px;
         }
         .carelink-name {
             font-weight: 800;
-            font-size: 1.05rem;
-            color: #f8fafc;
+            font-size: 1.08rem;
+            color: #0f172a;
         }
         .carelink-tag {
-            font-size: 0.78rem;
-            color: #94a3b8;
-            margin-top: 4px;
+            font-size: 0.76rem;
+            color: #64748b;
+            margin-top: 3px;
         }
         .sidebar-meta {
-            background: rgba(8, 19, 32, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.18);
-            border-radius: 12px;
-            padding: 10px 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 11px 13px;
             margin-bottom: 12px;
             font-size: 0.8rem;
-            color: #cbd5e1;
+            color: #334155;
         }
         .role-pill {
             display: inline-block;
             margin-top: 6px;
-            padding: 2px 9px;
+            padding: 2px 10px;
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            background: rgba(34, 211, 238, 0.16);
-            color: #22d3ee;
-            border: 1px solid rgba(34, 211, 238, 0.35);
+            background: #e0e7ff;
+            color: #3730a3;
         }
 
         /* Bento Command Deck */
@@ -204,11 +203,11 @@ st.markdown(
             margin-bottom: 12px;
         }
         .bento-card {
-            background: linear-gradient(180deg, rgba(10, 22, 38, 0.96) 0%, rgba(5, 11, 20, 0.98) 100%);
-            border: 1px solid rgba(34, 211, 238, 0.24);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 16px;
-            padding: 14px;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+            padding: 15px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
         }
         .vital-mini-grid {
             display: grid;
@@ -217,30 +216,31 @@ st.markdown(
             margin-top: 10px;
         }
         .vital-tile {
-            background: rgba(8, 19, 32, 0.92);
-            border: 1px solid rgba(56, 189, 248, 0.18);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 8px 10px;
+            padding: 9px 11px;
         }
         .vital-k {
             font-size: 0.7rem;
-            color: #94a3b8;
+            color: #64748b;
             text-transform: uppercase;
             letter-spacing: 0.06em;
+            font-weight: 700;
         }
         .vital-v {
             font-size: 1.25rem;
             font-weight: 800;
-            color: #22d3ee;
+            color: #0f172a;
             margin-top: 2px;
         }
         .ai-bubble {
-            background: rgba(14, 165, 233, 0.12);
-            border-left: 3px solid #38bdf8;
+            background: #f8fafc;
+            border-left: 3px solid #10b981;
             border-radius: 10px;
-            padding: 9px 11px;
+            padding: 10px 12px;
             font-size: 0.82rem;
-            color: #e2e8f0;
+            color: #1e293b;
             margin-top: 6px;
         }
         @media (max-width: 1100px) {
@@ -250,41 +250,42 @@ st.markdown(
         }
 
         div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: rgba(8, 19, 32, 0.92);
-            border: 1px solid rgba(56, 189, 248, 0.24);
-            border-radius: 14px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
             padding: 10px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
         }
 
         /* Buttons & Tabs */
         .stButton > button, .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            border-radius: 10px !important;
+            border-radius: 11px !important;
             font-weight: 700 !important;
-            border: 1px solid rgba(56, 189, 248, 0.28) !important;
-            background: #0d2138 !important;
-            color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
         }
         .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            background: #22d3ee !important;
-            color: #04202b !important;
-            border-color: #22d3ee !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
             margin-bottom: 8px;
         }
         .stTabs [data-baseweb="tab"] {
-            background: #081320;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
             padding: 6px 14px;
             font-weight: 700;
-            color: #cbd5e1;
+            color: #475569;
         }
         .stTabs [aria-selected="true"] {
-            background: #22d3ee !important;
-            color: #04202b !important;
-            border-color: #22d3ee !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            border-color: #0f172a !important;
         }
     </style>
     """,
@@ -300,7 +301,7 @@ def banner(title, subtitle, chip="RLS Active"):
                 <div class="cl-title">{title}</div>
                 <div class="cl-sub">{subtitle}</div>
             </div>
-            <div class="cl-chip">☁️ {chip}</div>
+            <div class="cl-chip">● {chip}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -412,48 +413,48 @@ def build_vitals_figures(df, patient_name):
             y=ordered["Score"],
             mode="lines+markers",
             name="NEWS2 Score",
-            line=dict(color="#22d3ee", width=3),
-            marker=dict(size=7, color="#38bdf8", line=dict(color="#07131f", width=1.5)),
+            line=dict(color="#2dd4bf", width=2.8),
+            marker=dict(size=7, color="#34d399", line=dict(color="#0b1320", width=1.4)),
             fill="tozeroy",
-            fillcolor="rgba(34, 211, 238, 0.16)",
+            fillcolor="rgba(45, 212, 191, 0.16)",
         )
     )
     fig1.add_hline(y=5, line_dash="dash", line_color="#f59e0b", annotation_text="Unsafe (5)")
     fig1.update_layout(
-        title=f"NEWS2 Risk Trend – {patient_name}",
-        height=220,
-        margin=dict(l=20, r=16, t=36, b=20),
-        paper_bgcolor="#081320",
-        plot_bgcolor="#050d17",
-        font=dict(color="#cbd5e1"),
+        title=f"Vital Rate & NEWS2 – {patient_name}",
+        height=225,
+        margin=dict(l=20, r=16, t=38, b=22),
+        paper_bgcolor="#0b1320",
+        plot_bgcolor="#0b1320",
+        font=dict(color="#e2e8f0"),
         xaxis=dict(showgrid=False),
-        yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(gridcolor="rgba(148,163,184,0.16)"),
     )
 
     latest = ordered.iloc[-1]
     labels = ["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"]
     values = [latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]]
-    colors = ["#22d3ee", "#06b6d4", "#3b82f6", "#60a5fa", "#f59e0b"]
+    colors = ["#2dd4bf", "#38bdf8", "#6366f1", "#f59e0b", "#ef4444"]
 
     fig2 = go.Figure()
     fig2.add_trace(
         go.Bar(
             x=labels,
             y=values,
-            marker=dict(color=colors, line=dict(color="rgba(226,232,240,0.25)", width=1)),
+            marker=dict(color=colors, line=dict(color="#e2e8f0", width=0.6)),
             text=values,
             textposition="outside",
         )
     )
     fig2.update_layout(
-        title="Latest Vitals Snapshot",
-        height=220,
-        margin=dict(l=20, r=16, t=36, b=20),
-        paper_bgcolor="#081320",
-        plot_bgcolor="#050d17",
-        font=dict(color="#cbd5e1"),
+        title="Vital Panel Snapshot",
+        height=225,
+        margin=dict(l=20, r=16, t=38, b=22),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(color="#0f172a"),
         xaxis=dict(showgrid=False),
-        yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
+        yaxis=dict(gridcolor="#e2e8f0"),
     )
     return fig1, fig2
 
@@ -474,290 +475,212 @@ def render_citycare_deck(
     rr = int(vitals.get("rr", 18))
     score = int(vitals.get("score", 0))
 
-    is_crit = score >= 5 or int(critical_alerts) > 0
-    glow = "#ef4444" if is_crit else "#22d3ee"
-    glow_soft = "rgba(239, 68, 68, 0.28)" if is_crit else "rgba(34, 211, 238, 0.30)"
-
     safe_greeting = _html.escape(str(greeting_title or ""))
     safe_subtitle = _html.escape(str(subtitle or ""))
+    safe_advice = _html.escape(
+        str(advice_text or "Stable trend. Continue scheduled NEWS2 checks & escalation monitoring.")
+    )
 
     queue_html = ""
     if queue_items:
-        for item in queue_items[:3]:
+        for item in queue_items[:4]:
             label = _html.escape(str(item.get("label", "Patient")))
             tag = _html.escape(str(item.get("tag", "NEWS2 Alert")))
             age = _html.escape(str(item.get("age", "Live")))
-            dot = "#ef4444" if item.get("urgent") else "#f59e0b"
+            badge_bg = "#fee2e2" if item.get("urgent") else "#fef3c7"
+            badge_fg = "#b91c1c" if item.get("urgent") else "#b45309"
             queue_html += f"""
-            <div class="q-item">
-              <div>
-                <div class="q-name"><span class="q-dot" style="background:{dot};"></span>{label}</div>
-                <div class="q-tag">{tag}</div>
+            <div class="p-row">
+              <div class="p-left">
+                <div class="p-avatar">{label[:1].upper()}</div>
+                <div>
+                  <div class="p-name">{label}</div>
+                  <div class="p-sub">{tag}</div>
+                </div>
               </div>
-              <div class="q-age">{age}</div>
+              <div class="p-pill" style="background:{badge_bg};color:{badge_fg};">{age}</div>
             </div>
             """
     else:
         queue_html = """
-        <div class="q-item">
-          <div>
-            <div class="q-name"><span class="q-dot" style="background:#10b981;"></span>All Beds Stable</div>
-            <div class="q-tag">No pending escalations</div>
+        <div class="p-row">
+          <div class="p-left">
+            <div class="p-avatar" style="background:#dcfce7;color:#15803d;">✓</div>
+            <div>
+              <div class="p-name">All Beds Stable</div>
+              <div class="p-sub">No pending escalations</div>
+            </div>
           </div>
-          <div class="q-age">Synced</div>
+          <div class="p-pill" style="background:#dcfce7;color:#15803d;">Synced</div>
         </div>
         """
 
-    safe_advice = _html.escape(
-        str(advice_text or "No recent doctor advice. Cloud NEWS2 & backup escalation active.")
-    )
     occ = max(0, min(100, int(occupancy_pct)))
-    offset = 226 - (226 * occ / 100.0)
-    conf_pct = 96 if score == 0 else (84 if score < 5 else 99)
+    circ = 2 * 3.14159 * 34
+    dash = circ * occ / 100.0
+    recovery_idx = max(10, min(100, 100 - score * 12))
 
     html = f"""
     <!DOCTYPE html>
     <html>
     <head>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
       <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
       <style>
-        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }}
-        body {{ background: transparent; color: #e2e8f0; }}
-        .frame {{
-          background:
-            radial-gradient(circle at 46% 36%, {glow_soft}, transparent 42%),
-            linear-gradient(180deg, #070d14 0%, #04080d 100%);
-          border: 1px solid rgba(148, 163, 184, 0.18);
-          border-radius: 16px;
-          padding: 13px;
+        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }}
+        body {{ background: transparent; color: #0f172a; }}
+        .dash-wrap {{ display: flex; flex-direction: column; gap: 12px; }}
+        .top-row {{ display: grid; grid-template-columns: 1.75fr 1fr; gap: 12px; }}
+        .dark-graph {{
+          background: linear-gradient(135deg, #0b1320 0%, #111d30 100%);
+          border-radius: 18px; padding: 16px 18px; color: #f8fafc;
+          box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+          position: relative; overflow: hidden;
         }}
-        .top-bar {{
-          display: flex; justify-content: space-between; align-items: center;
-          margin-bottom: 10px; gap: 12px;
-        }}
-        .title {{ font-size: 1.15rem; font-weight: 800; color: #f8fafc; }}
-        .sub {{ font-size: 0.75rem; color: #94a3b8; margin-top: 1px; }}
-        .pill {{
-          padding: 4px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
-          color: {glow}; background: rgba(15, 23, 42, 0.85); border: 1px solid {glow};
-          white-space: nowrap;
-        }}
-        .hero-grid {{
-          display: grid;
-          grid-template-columns: 0.8fr 2.1fr 0.95fr;
-          gap: 10px;
-          margin-bottom: 10px;
-        }}
-        .stack {{ display: flex; flex-direction: column; gap: 10px; }}
-        .panel {{
-          background: rgba(11, 17, 24, 0.92);
-          border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 13px;
-          padding: 11px;
-        }}
-        .p-lbl {{ font-size: 0.74rem; color: #94a3b8; font-weight: 700; display:flex; justify-content:space-between; align-items:center; }}
-        .live-chip {{ font-size: 0.65rem; color: #34d399; background: rgba(16,185,129,0.14); padding: 2px 7px; border-radius: 999px; }}
-        .num-big {{ font-size: 1.75rem; font-weight: 800; color: #fff; margin-top: 4px; }}
-        .num-warn {{ font-size: 1.7rem; font-weight: 800; color: #f59e0b; margin-top: 4px; }}
-        .muted {{ font-size: 0.7rem; color: #64748b; margin-top: 2px; }}
+        .dg-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }}
+        .dg-title {{ font-size: 1.05rem; font-weight: 800; color: #ffffff; }}
+        .dg-sub {{ font-size: 0.76rem; color: #94a3b8; margin-top: 2px; }}
+        .dg-stats {{ display: flex; gap: 14px; text-align: right; }}
+        .dg-k {{ font-size: 0.68rem; color: #94a3b8; }}
+        .dg-v {{ font-size: 0.96rem; font-weight: 800; color: #2dd4bf; }}
+        .ecg-svg {{ width: 100%; height: 126px; margin-top: 10px; }}
 
-        .pod-layout {{
-          display: grid;
-          grid-template-columns: 1.5fr 1fr;
-          gap: 10px;
-          align-items: center;
+        .side-kpis {{ display: flex; flex-direction: column; gap: 12px; }}
+        .dark-kpi {{
+          background: #0b1320; color: #ffffff; border-radius: 18px; padding: 14px 16px;
+          box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
         }}
-        .holo-pod {{
-          position: relative;
-          min-height: 215px;
-          border-radius: 12px;
-          background:
-            radial-gradient(circle at 50% 58%, {glow_soft}, transparent 60%),
-            linear-gradient(180deg, rgba(6,16,26,0.96) 0%, rgba(3,8,14,0.99) 100%);
-          border: 1px solid rgba(34, 211, 238, 0.25);
-          display: flex; flex-direction: column; align-items: center; justify-content: center;
-          overflow: hidden;
-          padding-top: 4px;
+        .kpi-row {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
+        .white-kpi {{
+          background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px 16px;
+          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
         }}
-        .body-svg {{ width: 205px; height: 185px; filter: drop-shadow(0 0 16px {glow_soft}); }}
-        .scan-line {{ animation: scanMove 3.2s ease-in-out infinite; }}
-        @keyframes scanMove {{
-          0%, 100% {{ transform: translateY(-38px); opacity: 0.25; }}
-          50% {{ transform: translateY(42px); opacity: 0.9; }}
-        }}
-        .organ-pulse {{ transform-box: fill-box; transform-origin: center; animation: beat 1.25s ease-in-out infinite; }}
-        @keyframes beat {{ 0%, 100% {{ transform: scale(1); }} 50% {{ transform: scale(1.16); }} }}
-        .pod-caption {{ font-size: 0.7rem; color: #cbd5e1; padding-bottom: 6px; }}
-        .spark-stack {{ display: flex; flex-direction: column; gap: 6px; }}
-        .spark-card {{
-          background: rgba(15, 23, 34, 0.95);
-          border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 10px;
-          padding: 7px 10px;
-          display: flex; justify-content: space-between; align-items: center;
-        }}
-        .spark-val {{ font-size: 1.02rem; font-weight: 800; color: #f8fafc; margin-top: 1px; }}
+        .lbl {{ font-size: 0.74rem; color: #64748b; font-weight: 700; }}
+        .big {{ font-size: 1.7rem; font-weight: 800; margin-top: 4px; }}
+        .bar-track {{ height: 5px; border-radius: 999px; background: #e2e8f0; margin-top: 8px; overflow: hidden; }}
+        .bar-fill {{ height: 100%; border-radius: 999px; }}
 
-        .chat-bubble {{
-          background: rgba(20, 30, 42, 0.92);
-          border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 10px;
-          padding: 8px 10px;
-          font-size: 0.72rem;
-          color: #cbd5e1;
-          margin-top: 6px;
+        .bot-row {{ display: grid; grid-template-columns: 1.05fr 1.15fr 1fr; gap: 12px; }}
+        .card {{
+          background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 15px 16px;
+          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
         }}
-        .ai-reply {{
-          background: rgba(16, 185, 129, 0.08);
-          border: 1px solid rgba(16, 185, 129, 0.28);
-          border-radius: 10px;
-          padding: 9px 10px;
-          font-size: 0.74rem;
-          color: #e2e8f0;
-          margin-top: 6px;
-          line-height: 1.38;
+        .c-title {{ font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; }}
+        .p-row {{ display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }}
+        .p-row:last-child {{ border-bottom: none; }}
+        .p-left {{ display: flex; align-items: center; gap: 10px; }}
+        .p-avatar {{
+          width: 30px; height: 30px; border-radius: 999px; background: #e2e8f0; color: #0f172a;
+          font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center;
         }}
-        .meter {{ height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); margin-top: 6px; overflow: hidden; }}
-        .meter-fill {{ height: 100%; width: {conf_pct}%; background: linear-gradient(90deg, #10b981, #22d3ee); }}
+        .p-name {{ font-size: 0.8rem; font-weight: 700; color: #0f172a; }}
+        .p-sub {{ font-size: 0.7rem; color: #64748b; }}
+        .p-pill {{ padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }}
 
-        .bot-grid {{
-          display: grid;
-          grid-template-columns: 1.2fr 1.35fr 0.75fr;
-          gap: 10px;
-        }}
-        .q-item {{
-          display: flex; justify-content: space-between; align-items: center;
-          padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,0.12);
-          font-size: 0.74rem;
-        }}
-        .q-item:last-child {{ border-bottom: none; }}
-        .q-name {{ font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }}
-        .q-dot {{ width: 6px; height: 6px; border-radius: 50%; display: inline-block; }}
-        .q-tag {{ font-size: 0.67rem; color: #94a3b8; margin-left: 12px; }}
-        .q-age {{ font-size: 0.7rem; color: #cbd5e1; font-weight: 700; }}
-        .ring-box {{ display: flex; flex-direction: column; align-items: center; justify-content: center; }}
+        .analytics-flex {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }}
+        .bp-big {{ font-size: 1.65rem; font-weight: 800; color: #0f172a; }}
+        .chip-row {{ display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }}
+        .m-chip {{ background: #f1f5f9; color: #334155; font-size: 0.7rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; }}
 
-        @media (max-width: 1020px) {{
-          .hero-grid, .bot-grid, .pod-layout {{ grid-template-columns: 1fr; }}
-        }}
+        .risk-item {{ margin-bottom: 10px; }}
+        .risk-item:last-child {{ margin-bottom: 0; }}
+        .risk-top {{ display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }}
+        .advice-box {{ margin-top: 10px; background: #f8fafc; border-left: 3px solid #10b981; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem; color: #334155; }}
+        @media (max-width: 980px) {{ .top-row, .bot-row {{ grid-template-columns: 1fr; }} }}
       </style>
     </head>
     <body>
-      <div class="frame">
-        <div class="top-bar">
-          <div>
-            <div class="title">{safe_greeting}</div>
-            <div class="sub">{safe_subtitle}</div>
-          </div>
-          <div class="pill">NEWS2 {score} • Cloud Active</div>
-        </div>
-
-        <div class="hero-grid">
-          <div class="stack">
-            <div class="panel">
-              <div class="p-lbl">Patient Overview <span class="live-chip">● Live</span></div>
-              <div class="num-big">{int(total_patients)}</div>
-              <div class="muted">Active monitored profiles</div>
-            </div>
-            <div class="panel" style="border-color: rgba(245, 158, 11, 0.35);">
-              <div class="p-lbl" style="color:#f59e0b;">Critical Alerts</div>
-              <div class="num-warn">{int(critical_alerts)}</div>
-              <div class="muted">Patients need attention</div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="pod-layout">
-              <div class="holo-pod">
-                <svg class="body-svg" viewBox="0 0 240 230" fill="none">
-                  <defs>
-                    <linearGradient id="holoBody" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.85"/>
-                      <stop offset="55%" stop-color="{glow}" stop-opacity="0.55"/>
-                      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.22"/>
-                    </linearGradient>
-                  </defs>
-                  <ellipse cx="120" cy="198" rx="76" ry="16" stroke="{glow}" stroke-width="1.8" stroke-opacity="0.85"/>
-                  <ellipse cx="120" cy="198" rx="50" ry="10" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="5 4"/>
-                  <circle cx="120" cy="36" r="14" stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.12)"/>
-                  <path d="M92 64 C92 55 104 52 120 52 C136 52 148 55 148 64 L156 112 L141 115 L136 86 L134 134 L138 190 L124 190 L120 144 L116 190 L102 190 L106 134 L104 86 L99 115 L84 112 Z"
-                        stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.10)"/>
-                  <circle class="organ-pulse" cx="125" cy="84" r="7.5" fill="{glow}" fill-opacity="0.85"/>
-                  <circle cx="125" cy="84" r="14" stroke="{glow}" stroke-width="1.2" stroke-opacity="0.65"/>
-                  <line class="scan-line" x1="56" y1="112" x2="184" y2="112" stroke="#a5f3fc" stroke-width="2"/>
-                </svg>
-                <div class="pod-caption">3D Holographic Body Scan</div>
+      <div class="dash-wrap">
+        <div class="top-row">
+          <div class="dark-graph">
+            <div class="dg-head">
+              <div>
+                <div class="dg-title">{safe_greeting}</div>
+                <div class="dg-sub">{safe_subtitle}</div>
               </div>
+              <div class="dg-stats">
+                <div><div class="dg-k">Heart Rate</div><div class="dg-v">{pulse} bpm</div></div>
+                <div><div class="dg-k">SpO2</div><div class="dg-v">{spo2}%</div></div>
+                <div><div class="dg-k">NEWS2</div><div class="dg-v">{score}</div></div>
+              </div>
+            </div>
+            <svg class="ecg-svg" viewBox="0 0 620 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="uvArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,88 L45,84 L80,38 L125,92 L175,65 L220,76 L275,20 L330,82 L385,52 L440,70 L500,32 L560,64 L620,48 L620,120 L0,120 Z" fill="url(#uvArea)"/>
+              <polyline points="0,88 45,84 80,38 125,92 175,65 220,76 275,20 330,82 385,52 440,70 500,32 560,64 620,48"
+                        fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
 
-              <div class="spark-stack">
-                <div class="spark-card">
-                  <div>
-                    <div class="p-lbl">Heart Rate</div>
-                    <div class="spark-val" style="color:#34d399;">{pulse} <span style="font-size:0.68rem;color:#94a3b8;">bpm</span></div>
-                  </div>
-                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,16 14,14 24,5 33,20 44,10 62,12" fill="none" stroke="#34d399" stroke-width="1.8"/></svg>
-                </div>
-                <div class="spark-card">
-                  <div>
-                    <div class="p-lbl">Blood Pressure</div>
-                    <div class="spark-val" style="color:#38bdf8;">{bp}/80 <span style="font-size:0.68rem;color:#94a3b8;">mmHg</span></div>
-                  </div>
-                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,18 16,12 30,15 46,7 62,11" fill="none" stroke="#38bdf8" stroke-width="1.8"/></svg>
-                </div>
-                <div class="spark-card">
-                  <div>
-                    <div class="p-lbl">Oxygen SpO2</div>
-                    <div class="spark-val" style="color:#a78bfa;">{spo2}%</div>
-                  </div>
-                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,12 18,10 34,13 48,8 62,9" fill="none" stroke="#a78bfa" stroke-width="1.8"/></svg>
-                </div>
-                <div class="spark-card">
-                  <div>
-                    <div class="p-lbl">Resp Rate</div>
-                    <div class="spark-val" style="color:#fbbf24;">{rr} <span style="font-size:0.68rem;color:#94a3b8;">/min</span></div>
-                  </div>
-                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,15 15,17 28,9 43,14 62,10" fill="none" stroke="#fbbf24" stroke-width="1.8"/></svg>
-                </div>
+          <div class="side-kpis">
+            <div class="dark-kpi">
+              <div class="lbl" style="color:#94a3b8;">Stability Index</div>
+              <div class="big" style="color:#ffffff;">{recovery_idx}%</div>
+              <div class="bar-track" style="background:#1e293b;"><div class="bar-fill" style="width:{recovery_idx}%;background:#f59e0b;"></div></div>
+            </div>
+            <div class="kpi-row">
+              <div class="white-kpi">
+                <div class="lbl">Patients</div>
+                <div class="big">{int(total_patients)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:78%;background:#10b981;"></div></div>
+              </div>
+              <div class="white-kpi">
+                <div class="lbl">Open Alerts</div>
+                <div class="big" style="color:#ef4444;">{int(critical_alerts)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:{min(100, int(critical_alerts)*25)}%;background:#ef4444;"></div></div>
               </div>
             </div>
           </div>
-
-          <div class="panel">
-            <div class="p-lbl">AI Clinical Brief</div>
-            <div class="chat-bubble">Monitor vitals trend &amp; RLS status.</div>
-            <div class="ai-reply">{safe_advice}</div>
-            <div class="muted" style="margin-top:8px;">Confidence: <strong style="color:#34d399;">{conf_pct}%</strong></div>
-            <div class="meter"><div class="meter-fill"></div></div>
-          </div>
         </div>
 
-        <div class="bot-grid">
-          <div class="panel">
-            <div class="p-lbl">Live Vitals Stream <span class="live-chip">● Synced</span></div>
-            <div class="muted" style="margin-top:6px;">Charts &amp; history tabs below stay synced with Supabase.</div>
-          </div>
-          <div class="panel">
-            <div class="p-lbl">Emergency Queue</div>
+        <div class="bot-row">
+          <div class="card">
+            <div class="c-title"><span>Current Patients &amp; Alerts</span><span style="color:#64748b;font-size:0.75rem;">Live</span></div>
             {queue_html}
           </div>
-          <div class="panel ring-box">
-            <div class="p-lbl" style="width:100%;">Bed Occupancy</div>
-            <svg width="82" height="82" viewBox="0 0 96 96" style="margin-top:2px;">
-              <circle cx="48" cy="48" r="36" stroke="rgba(148,163,184,0.18)" stroke-width="9" fill="none"/>
-              <circle cx="48" cy="48" r="36" stroke="#10b981" stroke-width="9" fill="none"
-                      stroke-dasharray="226" stroke-dashoffset="{offset:.1f}"
-                      stroke-linecap="round" transform="rotate(-90 48 48)"/>
-              <text x="48" y="46" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">{occ}%</text>
-              <text x="48" y="61" text-anchor="middle" fill="#94a3b8" font-size="9">Occupied</text>
-            </svg>
+
+          <div class="card">
+            <div class="c-title"><span>Patient Analytics</span><span style="color:#94a3b8;">•••</span></div>
+            <div class="analytics-flex">
+              <div>
+                <div class="lbl">Blood Pressure</div>
+                <div class="bp-big">{bp}/80</div>
+                <div class="chip-row">
+                  <span class="m-chip">RR: {rr}/m</span>
+                  <span class="m-chip">SpO2: {spo2}%</span>
+                </div>
+              </div>
+              <svg width="86" height="86" viewBox="0 0 86 86">
+                <circle cx="43" cy="43" r="34" stroke="#e2e8f0" stroke-width="8" fill="none"/>
+                <circle cx="43" cy="43" r="34" stroke="#0f172a" stroke-width="8" fill="none"
+                        stroke-dasharray="{dash:.1f} {circ:.1f}" stroke-linecap="round" transform="rotate(-90 43 43)"/>
+                <text x="43" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">{occ}%</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="c-title"><span>Risk Factors</span><span style="color:#94a3b8;">•••</span></div>
+            <div class="risk-item">
+              <div class="risk-top"><span>NEWS2 Load</span><span>{score}/12</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:{min(100, score*14)}%;background:#10b981;"></div></div>
+            </div>
+            <div class="risk-item">
+              <div class="risk-top"><span>Ward Occupancy</span><span>{occ}%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:{occ}%;background:#f59e0b;"></div></div>
+            </div>
+            <div class="advice-box">{safe_advice}</div>
           </div>
         </div>
       </div>
     </body>
     </html>
     """
-    components.html(html, height=470, scrolling=False)
+    components.html(html, height=445, scrolling=False)
 
 
 def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_count, latest_vitals=None, advice_text=None):
@@ -770,21 +693,21 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
         <div class="bento-grid">
             <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="bento-card">
-                    <div class="vital-k">Patient Overview <span style="color:#22d3ee;margin-left:6px;">● Live</span></div>
-                    <div style="font-size:2rem;font-weight:800;color:#fff;margin-top:4px;">{patients_count}</div>
-                    <div style="font-size:0.78rem;color:#94a3b8;">Active monitored profiles</div>
+                    <div class="vital-k">Patient Overview <span style="color:#10b981;margin-left:6px;">● Live</span></div>
+                    <div style="font-size:2rem;font-weight:800;color:#0f172a;margin-top:4px;">{patients_count}</div>
+                    <div style="font-size:0.78rem;color:#64748b;">Active monitored profiles</div>
                 </div>
-                <div class="bento-card" style="border-color:rgba(245,158,11,0.35);">
-                    <div class="vital-k" style="color:#fbbf24;">Critical / Open Alerts</div>
-                    <div style="font-size:1.9rem;font-weight:800;color:#fb923c;margin-top:4px;">{open_alerts_count}</div>
-                    <div style="font-size:0.78rem;color:#cbd5e1;">Needs clinical review</div>
+                <div class="bento-card">
+                    <div class="vital-k" style="color:#dc2626;">Critical / Open Alerts</div>
+                    <div style="font-size:1.9rem;font-weight:800;color:#ef4444;margin-top:4px;">{open_alerts_count}</div>
+                    <div style="font-size:0.78rem;color:#475569;">Needs clinical review</div>
                 </div>
             </div>
             <div class="bento-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <div>
-                        <div style="font-weight:800;color:#fff;">{title_name}</div>
-                        <div style="font-size:0.76rem;color:#94a3b8;">{subtitle_text}</div>
+                        <div style="font-weight:800;color:#0f172a;">{title_name}</div>
+                        <div style="font-size:0.76rem;color:#64748b;">{subtitle_text}</div>
                     </div>
                     <span class="cl-chip">NEWS2: {v["score"]}</span>
                 </div>
@@ -796,11 +719,11 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
                 </div>
             </div>
             <div class="bento-card">
-                <div style="font-weight:800;color:#fff;">Clinical Decision Brief</div>
+                <div style="font-weight:800;color:#0f172a;">Clinical Decision Brief</div>
                 <div class="ai-bubble">{advice_html}</div>
                 <div style="margin-top:12px;">
                     <div class="vital-k">Ward Occupancy Estimate</div>
-                    <div style="font-size:1.4rem;font-weight:800;color:#22d3ee;margin-top:2px;">{occupied_pct}%</div>
+                    <div style="font-size:1.4rem;font-weight:800;color:#0f172a;margin-top:2px;">{occupied_pct}%</div>
                 </div>
             </div>
         </div>
@@ -827,13 +750,14 @@ def login_screen():
             }
             .login-top-badge span {
                 display: inline-block;
-                background: #081320;
-                border: 1px solid rgba(34, 211, 238, 0.45);
-                color: #e0f2fe;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                color: #0f172a;
                 padding: 8px 18px;
                 border-radius: 999px;
                 font-size: 0.92rem;
                 font-weight: 800;
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
             }
         </style>
         """,
@@ -894,7 +818,7 @@ def nurse_view(sb, me):
         .select("message,status,sent_at")
         .in_("status", ["sent", "moved", "unanswered"])
         .order("sent_at", desc=True)
-        .limit(3)
+        .limit(4)
         .execute()
         .data
     )
@@ -937,8 +861,8 @@ def nurse_view(sb, me):
         st.markdown(
             f"""
             <div class="section-card" style="margin-top:20px;padding:8px 12px;">
-                <div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;">Active Bed</div>
-                <div style="font-weight:800;color:#22d3ee;">{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}</div>
+                <div style="font-size:0.7rem;color:#64748b;text-transform:uppercase;">Active Bed</div>
+                <div style="font-weight:800;color:#0f172a;">{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1504,7 +1428,7 @@ else:
                 <div style="font-size:0.68rem;letter-spacing:0.08em;color:#64748b;font-weight:700;">
                     {"SIGNED-IN PATIENT" if me["role"] == "patient" else "SIGNED-IN STAFF MEMBER"}
                 </div>
-                <div style="font-weight:800;font-size:0.96rem;color:#f8fafc;margin-top:4px;">
+                <div style="font-weight:800;font-size:0.96rem;color:#0f172a;margin-top:4px;">
                     {me['full_name']}
                 </div>
                 <div class="role-pill">{me['role'].title()} workspace</div>
