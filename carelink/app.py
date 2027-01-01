@@ -7,6 +7,11 @@ from db import anon_client, service_client
 import news2
 from alerts import create_alert, escalate_pending
 
+try:
+    from telemetry_ui import render_pulse_stage as _external_pulse_stage
+except Exception:
+    _external_pulse_stage = None
+
 st.set_page_config(
     page_title="CareLink OS — Patient Handling System",
     page_icon="🏥",
@@ -23,6 +28,10 @@ st.markdown(
         html, body, [class*="css"] {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
+        header[data-testid="stHeader"] {
+            background: rgba(7, 11, 20, 0.94) !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
         .stApp {
             background:
                 radial-gradient(900px 420px at 8% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
@@ -31,8 +40,8 @@ st.markdown(
             color: #f1f5f9;
         }
         .block-container {
-            padding-top: 1.25rem;
-            padding-bottom: 2.5rem;
+            padding-top: 3.6rem !important;
+            padding-bottom: 2.5rem !important;
             max-width: 1420px;
         }
         [data-testid="stSidebar"] {
@@ -47,16 +56,17 @@ st.markdown(
         .cl-header {
             background: linear-gradient(120deg, #0b192c 0%, #0e2a36 55%, #0b3b36 100%);
             border: 1px solid rgba(52, 211, 153, 0.25);
-            backdrop-filter: blur(10px);
             color: #f8fafc;
             border-radius: 16px;
             padding: 20px 26px;
-            margin-bottom: 16px;
+            margin-top: 4px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+            overflow: visible;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
         }
         .cl-title {
             font-size: 1.45rem;
@@ -83,18 +93,16 @@ st.markdown(
         /* KPI Cards */
         .stat-box {
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             background: linear-gradient(180deg, rgba(17, 27, 46, 0.96) 0%, rgba(11, 18, 32, 0.98) 100%);
             border: 1px solid rgba(148, 163, 184, 0.16);
             border-top: 3px solid #10b981;
             border-radius: 14px;
             padding: 16px 18px;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
-            transition: all 0.16s ease;
         }
         .stat-box:hover {
             border-color: rgba(52, 211, 153, 0.45);
-            transform: translateY(-1px);
         }
         .stat-title {
             font-size: 0.72rem;
@@ -128,6 +136,7 @@ st.markdown(
             border-radius: 14px;
             padding: 16px 18px;
             margin-bottom: 14px;
+            overflow: visible;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
         }
         .section-label {
@@ -202,7 +211,7 @@ st.markdown(
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 210px;
+            min-height: 190px;
             background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.06) 55%, transparent 75%);
             border-radius: 14px;
             border: 1px solid rgba(16, 185, 129, 0.2);
@@ -399,10 +408,7 @@ def build_whatsapp_link(patient, message_text):
         return None, None
 
 
-def render_vitals_graphs(df, patient_name):
-    """Renders interactive NEWS2 risk trend + vital sign overview charts."""
-    if df is None or df.empty:
-        return
+def build_vitals_figures(df, patient_name):
     ordered = df.sort_values("created_at").reset_index(drop=True)
 
     fig1 = go.Figure()
@@ -427,7 +433,6 @@ def render_vitals_graphs(df, patient_name):
         plot_bgcolor="#09101d",
         font=dict(color="#e2e8f0"),
     )
-    st.plotly_chart(fig1, use_container_width=True)
 
     latest = ordered.iloc[-1]
     fig2 = go.Figure()
@@ -447,7 +452,60 @@ def render_vitals_graphs(df, patient_name):
         plot_bgcolor="#09101d",
         font=dict(color="#e2e8f0"),
     )
+    return fig1, fig2
+
+
+def render_vitals_graphs(df, patient_name):
+    """Renders interactive NEWS2 risk trend + vital sign overview charts."""
+    if df is None or df.empty:
+        return
+    fig1, fig2 = build_vitals_figures(df, patient_name)
+    st.plotly_chart(fig1, use_container_width=True)
     st.plotly_chart(fig2, use_container_width=True)
+
+
+def render_pulse_stage(patient_name, ward_bed, vitals, alert_status="safe", advice_snippet=None):
+    if _external_pulse_stage is not None:
+        _external_pulse_stage(patient_name, ward_bed, vitals, alert_status=alert_status, advice_snippet=advice_snippet)
+        return
+
+    score = vitals.get("score", 0)
+    pulse = vitals.get("pulse", 72)
+    bp = vitals.get("bp", 120)
+    spo2 = vitals.get("spo2", 98)
+    rr = vitals.get("rr", 16)
+    temp = vitals.get("temp", 37.0)
+    advice_html = advice_snippet or "No recent advice recorded. Monitor vitals trend and escalation status."
+
+    st.markdown(
+        f"""
+        <div class="bento-grid">
+            <div class="bento-card">
+                <div class="vital-k">Patient Core</div>
+                <div style="font-weight:800;color:#fff;margin-top:4px;">{patient_name}</div>
+                <div style="font-size:0.78rem;color:#94a3b8;">{ward_bed}</div>
+                <div class="holo-stage" style="margin-top:10px;">
+                    <div style="font-size:1.35rem;font-weight:800;color:#34d399;">NEWS2 {score}</div>
+                    <div style="font-size:0.76rem;color:#cbd5e1;margin-top:4px;">Status: {alert_status.upper()}</div>
+                </div>
+            </div>
+            <div class="bento-card">
+                <div class="vital-k">Live Vitals Snapshot</div>
+                <div class="vital-mini-grid">
+                    <div class="vital-tile"><div class="vital-k">Pulse</div><div class="vital-v">{pulse} bpm</div></div>
+                    <div class="vital-tile"><div class="vital-k">BP</div><div class="vital-v">{bp} mmHg</div></div>
+                    <div class="vital-tile"><div class="vital-k">SpO2</div><div class="vital-v">{spo2}%</div></div>
+                    <div class="vital-tile"><div class="vital-k">Resp / Temp</div><div class="vital-v">{rr}/m · {temp}°C</div></div>
+                </div>
+            </div>
+            <div class="bento-card">
+                <div class="vital-k">Latest Guidance</div>
+                <div class="ai-bubble">{advice_html}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_count, latest_vitals=None, advice_text=None):
@@ -636,7 +694,7 @@ def nurse_view(sb, me):
 
 @st.fragment(run_every=10)
 def live_panel(sb, p):
-    """Refreshes every 10 seconds: red warning, doctor's advice, graphs & latest checkups."""
+    """Refreshes every 10 seconds: red warning, doctor's advice, stage, graphs & checkups."""
     st.markdown('<div class="section-card"><div class="section-label">Live Alert & Escalation Status</div>', unsafe_allow_html=True)
     al = (
         sb.table("alerts")
@@ -682,10 +740,32 @@ def live_panel(sb, p):
         st.caption("No advice yet.")
     st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<div class="section-card"><div class="section-label">Latest Checkups & Telemetry Charts</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-card"><div class="section-label">Telemetry Stage & History</div>', unsafe_allow_html=True)
     df = show_checkups(sb, p["id"], 10)
     if df is not None and not df.empty:
-        render_vitals_graphs(df, p["full_name"])
+        latest = df.iloc[0]
+        alert_state = al[0]["status"] if al else ("unsafe" if bool(latest["is_unsafe"]) else "safe")
+        adv_text = adv[0]["advice_text"] if adv else None
+        render_pulse_stage(
+            p["full_name"],
+            f"{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}",
+            {
+                "pulse": int(latest["Pulse"]),
+                "bp": int(latest["BP"]),
+                "spo2": int(latest["SpO2"]),
+                "rr": int(latest["Breathing"]),
+                "temp": float(latest["Temp"]),
+                "score": int(latest["Score"]),
+            },
+            alert_status=alert_state,
+            advice_snippet=adv_text,
+        )
+        fig1, fig2 = build_vitals_figures(df, p["full_name"])
+        g1, g2 = st.columns(2)
+        with g1:
+            st.plotly_chart(fig1, use_container_width=True)
+        with g2:
+            st.plotly_chart(fig2, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
@@ -775,7 +855,12 @@ def doctor_view(sb, me):
         st.markdown(f"**{p['full_name']}**, age {p['age']} • {p['ward']} Bed {p['bed_no']}")
         df = show_checkups(sb, p["id"], 15)
         if df is not None and not df.empty:
-            render_vitals_graphs(df, p["full_name"])
+            fig1, fig2 = build_vitals_figures(df, p["full_name"])
+            g1, g2 = st.columns(2)
+            with g1:
+                st.plotly_chart(fig1, use_container_width=True)
+            with g2:
+                st.plotly_chart(fig2, use_container_width=True)
         st.markdown("</div>", unsafe_allow_html=True)
     with c2:
         st.markdown('<div class="section-card"><div class="section-label">Write Clinical Advice</div>', unsafe_allow_html=True)
@@ -1076,7 +1161,12 @@ def patient_view(sb, me):
     st.markdown('<div class="section-card"><div class="section-label">My Checkup History</div>', unsafe_allow_html=True)
     df = show_checkups(sb, p["id"], 15)
     if df is not None and not df.empty:
-        render_vitals_graphs(df, p["full_name"])
+        fig1, fig2 = build_vitals_figures(df, p["full_name"])
+        g1, g2 = st.columns(2)
+        with g1:
+            st.plotly_chart(fig1, use_container_width=True)
+        with g2:
+            st.plotly_chart(fig2, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
