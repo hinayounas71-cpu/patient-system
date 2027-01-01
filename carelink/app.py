@@ -582,15 +582,35 @@ def render_citycare_deck(
         }}
         .holo-pod {{
           position: relative;
-          min-height: 268px;
+          min-height: 274px;
           border-radius: 15px;
           background:
-            radial-gradient(circle at 50% 56%, {glow_soft}, transparent 60%),
+            radial-gradient(circle at 50% 58%, {glow_soft}, transparent 60%),
             linear-gradient(180deg, rgba(6,16,26,0.96) 0%, rgba(3,8,14,0.99) 100%);
           border: 1px solid rgba(34, 211, 238, 0.25);
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           overflow: hidden;
           padding-top: 8px;
+        }}
+        .body-svg {{
+          width: 240px; height: 228px;
+          filter: drop-shadow(0 0 18px {glow_soft});
+        }}
+        .scan-line {{
+          animation: scanMove 3.2s ease-in-out infinite;
+        }}
+        @keyframes scanMove {{
+          0%, 100% {{ transform: translateY(-48px); opacity: 0.25; }}
+          50% {{ transform: translateY(52px); opacity: 0.9; }}
+        }}
+        .organ-pulse {{
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: beat 1.25s ease-in-out infinite;
+        }}
+        @keyframes beat {{
+          0%, 100% {{ transform: scale(1); }}
+          50% {{ transform: scale(1.16); }}
         }}
         .pod-caption {{
           font-size: 0.75rem; color: #cbd5e1; letter-spacing: 0.04em;
@@ -678,8 +698,28 @@ def render_citycare_deck(
           <div class="panel">
             <div class="pod-layout">
               <div class="holo-pod">
-                <canvas id="orbCanvas" width="260" height="220" style="width:260px;height:220px;border-radius:12px;"></canvas>
-                <div class="pod-caption">3D Biometric Orb • Telemetry Core</div>
+                <svg class="body-svg" viewBox="0 0 240 230" fill="none">
+                  <defs>
+                    <linearGradient id="holoBody" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.85"/>
+                      <stop offset="55%" stop-color="{glow}" stop-opacity="0.55"/>
+                      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.22"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Holographic rings -->
+                  <ellipse cx="120" cy="198" rx="76" ry="16" stroke="{glow}" stroke-width="1.8" stroke-opacity="0.85"/>
+                  <ellipse cx="120" cy="198" rx="50" ry="10" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="5 4"/>
+                  <!-- Silhouette -->
+                  <circle cx="120" cy="36" r="14" stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.12)"/>
+                  <path d="M92 64 C92 55 104 52 120 52 C136 52 148 55 148 64 L156 112 L141 115 L136 86 L134 134 L138 190 L124 190 L120 144 L116 190 L102 190 L106 134 L104 86 L99 115 L84 112 Z"
+                        stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.10)"/>
+                  <!-- Pulsing cardiac core -->
+                  <circle class="organ-pulse" cx="125" cy="84" r="7.5" fill="{glow}" fill-opacity="0.85"/>
+                  <circle cx="125" cy="84" r="14" stroke="{glow}" stroke-width="1.2" stroke-opacity="0.65"/>
+                  <!-- Scan beam -->
+                  <line class="scan-line" x1="56" y1="112" x2="184" y2="112" stroke="#a5f3fc" stroke-width="2"/>
+                </svg>
+                <div class="pod-caption">3D Holographic Body Scan • Telemetry Core</div>
               </div>
 
               <div class="spark-stack">
@@ -746,78 +786,6 @@ def render_citycare_deck(
           </div>
         </div>
       </div>
-
-      <script>
-      (() => {{
-        const c = document.getElementById("orbCanvas");
-        if (!c) return;
-        const ctx = c.getContext("2d");
-        const accent = "{glow}";
-        let t = 0;
-
-        const pts = Array.from({{length: 44}}, (_, i) => {{
-          const phi = Math.acos(1 - 2 * (i + 0.5) / 44);
-          const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-          return {{phi, theta}};
-        }});
-
-        function draw() {{
-          t += 0.022;
-          ctx.clearRect(0, 0, c.width, c.height);
-          const cx = c.width / 2, cy = c.height / 2 - 4, R = 64;
-
-          const ped = ctx.createRadialGradient(cx, cy + 78, 4, cx, cy + 78, 86);
-          ped.addColorStop(0, accent + "66");
-          ped.addColorStop(1, "transparent");
-          ctx.fillStyle = ped;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + 78, 82, 18, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          const grad = ctx.createRadialGradient(cx - 22, cy - 24, 8, cx, cy, R + 8);
-          grad.addColorStop(0, "rgba(255,255,255,0.22)");
-          grad.addColorStop(0.55, accent + "22");
-          grad.addColorStop(1, "rgba(4,12,22,0.88)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = accent + "88";
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-
-          pts.forEach(p => {{
-            const x3 = Math.sin(p.phi) * Math.cos(p.theta + t);
-            const y3 = Math.cos(p.phi);
-            const z3 = Math.sin(p.phi) * Math.sin(p.theta + t);
-            if (z3 > -0.2) {{
-              const px = cx + x3 * R;
-              const py = cy + y3 * R;
-              const alpha = Math.max(0.15, (z3 + 1) / 2);
-              ctx.fillStyle = accent + Math.floor(alpha * 255).toString(16).padStart(2, "0");
-              ctx.beginPath();
-              ctx.arc(px, py, 1.4 + alpha * 1.8, 0, Math.PI * 2);
-              ctx.fill();
-            }}
-          }});
-
-          ctx.strokeStyle = "#e0f2fe";
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          for (let i = -46; i <= 46; i++) {{
-            const x = cx + i;
-            const phase = (i + t * 45) * 0.14;
-            const spike = Math.exp(-Math.pow((i - ((t * 28) % 60 - 30)) / 5.5, 2)) * -24;
-            const y = cy + Math.sin(phase) * 5 + spike;
-            if (i === -46) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }}
-          ctx.stroke();
-
-          requestAnimationFrame(draw);
-        }}
-        draw();
-      }})();
-      </script>
     </body>
     </html>
     """
