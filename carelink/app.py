@@ -1,6 +1,5 @@
 import threading, time, datetime as dt
 import urllib.parse
-import requests
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -41,31 +40,16 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------- WHATSAPP (CALLMEBOT) & ALERT SOUND HELPERS ----------
-def send_whatsapp_alert(phone: str, message: str):
+# ---------- WHATSAPP (wa.me) & ALERT SOUND HELPERS ----------
+def whatsapp_link(phone: str, message: str):
     if not phone:
-        return False, "No WhatsApp phone saved"
-    api_key = str(st.secrets.get("CALLMEBOT_API_KEY", "")).strip()
-    if not api_key:
-        return False, "CALLMEBOT_API_KEY missing in Streamlit Secrets"
-
+        return None
     clean_phone = "".join(ch for ch in str(phone) if ch.isdigit())
     if clean_phone.startswith("0") and len(clean_phone) == 11:
         clean_phone = "92" + clean_phone[1:]
-
-    url = (
-        "https://api.callmebot.com/whatsapp.php"
-        f"?phone={urllib.parse.quote(clean_phone)}"
-        f"&text={urllib.parse.quote(message)}"
-        f"&apikey={urllib.parse.quote(api_key)}"
-    )
-    try:
-        r = requests.get(url, timeout=10)
-        body = (r.text or "").strip()
-        ok = r.status_code == 200 and "error" not in body.lower()
-        return ok, f"HTTP {r.status_code}: {body[:120]}"
-    except Exception as e:
-        return False, f"Request failed: {e}"
+    if not clean_phone:
+        return None
+    return f"https://wa.me/{clean_phone}?text={urllib.parse.quote(message)}"
 
 
 def play_alert_sound():
@@ -526,7 +510,7 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
-                wp_results = []
+                wa_buttons = []
                 try:
                     admin_sb = svc()
                     doc_id = p.get("doctor_id")
@@ -535,27 +519,26 @@ def nurse_view(sb, me):
                     if sched_rows and not sched_rows[0].get("on_duty", True) and sched_rows[0].get("backup_doctor_id"):
                         target_doc_id = sched_rows[0]["backup_doctor_id"]
 
-                    recipient_ids = list(dict.fromkeys(
-                        uid for uid in [target_doc_id, p.get("nurse_id"), me.get("id")] if uid
-                    ))
                     msg = f"ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
-                    for uid in recipient_ids:
-                        u_rows = admin_sb.table("users").select("full_name,role,whatsapp_phone").eq("id", uid).execute().data or []
-                        if not u_rows:
+                    seen_ids = set()
+                    for label_prefix, uid in [("Doctor", target_doc_id), ("Nurse", me.get("id"))]:
+                        if not uid or uid in seen_ids:
                             continue
-                        u = u_rows[0]
-                        ok, info = send_whatsapp_alert(u.get("whatsapp_phone"), msg)
-                        wp_results.append((u.get("role") or u.get("full_name"), ok, info))
-                except Exception as e:
-                    wp_results.append(("system", False, str(e)))
+                        seen_ids.add(uid)
+                        u_rows = admin_sb.table("users").select("full_name,whatsapp_phone").eq("id", uid).execute().data or []
+                        if u_rows:
+                            u = u_rows[0]
+                            link = whatsapp_link(u.get("whatsapp_phone"), msg)
+                            if link:
+                                wa_buttons.append((f"📲 WhatsApp {label_prefix} ({u.get('full_name', '')})", link))
+                except Exception:
+                    pass
 
                 st.error(f"UNSAFE (score {r.total}). Alert sent: {r.summary}")
-                sent_roles = [role for role, ok, _ in wp_results if ok]
-                failed = [f"{role}: {info}" for role, ok, info in wp_results if not ok]
-                if sent_roles:
-                    st.toast(f"WhatsApp sent to {', '.join(sent_roles)}.")
-                if failed:
-                    st.warning("WhatsApp not sent (" + " | ".join(failed) + ")")
+                for btn_label, link in wa_buttons:
+                    st.link_button(btn_label, link, use_container_width=True)
+                if not wa_buttons:
+                    st.caption("WhatsApp number not saved for doctor/nurse.")
                 if st.session_state.get("sound_alerts", True):
                     play_alert_sound()
             else:
