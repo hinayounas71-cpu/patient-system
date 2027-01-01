@@ -1,5 +1,9 @@
-import threading, time, datetime as dt
+import base64
+import threading
+import time
+import datetime as dt
 import html as _html
+from pathlib import Path
 import urllib.parse
 import pandas as pd
 import plotly.graph_objects as go
@@ -194,17 +198,6 @@ st.markdown(
             border: 1px solid rgba(34, 211, 238, 0.35);
         }
 
-        /* Login Holographic Backdrop + Glass Box */
-        .login-glass-card {
-            background: rgba(7, 19, 34, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(34, 211, 238, 0.36);
-            border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-            margin-bottom: 12px;
-        }
-
         /* Bento Command Deck */
         .bento-grid {
             display: grid;
@@ -218,16 +211,6 @@ st.markdown(
             border-radius: 16px;
             padding: 14px;
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
-        }
-        .holo-stage {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 160px;
-            background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.2), rgba(14, 165, 233, 0.08) 55%, transparent 75%);
-            border-radius: 14px;
-            border: 1px solid rgba(34, 211, 238, 0.22);
         }
         .vital-mini-grid {
             display: grid;
@@ -829,32 +812,45 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
 
 
 # ---------- login ----------
-import base64
-from pathlib import Path
-
-
 def get_bg_image():
-    for name, mime in [("login_bg.jpg", "image/jpeg"), ("login_bg.png", "image/png"), ("login_bg.webp", "image/webp")]:
-        p = Path(name)
+    base_dir = Path(__file__).resolve().parent
+    candidates = [
+        ("login_bg.jpg", "image/jpeg"),
+        ("login_bg.jpeg", "image/jpeg"),
+        ("login_bg.png", "image/png"),
+        ("login_bg.webp", "image/webp"),
+        ("assets/login_bg.jpg", "image/jpeg"),
+        ("assets/login_bg.png", "image/png"),
+    ]
+    for rel, mime in candidates:
+        p = base_dir / rel
         if p.exists():
             return base64.b64encode(p.read_bytes()).decode(), mime
+
+    for ext, mime in [
+        ("*.jpg", "image/jpeg"),
+        ("*.jpeg", "image/jpeg"),
+        ("*.png", "image/png"),
+        ("*.webp", "image/webp"),
+    ]:
+        matches = sorted(base_dir.glob(ext))
+        if matches:
+            return base64.b64encode(matches[0].read_bytes()).decode(), mime
+
     return None, None
 
 
 def login_screen():
     bg_b64, mime = get_bg_image()
-    bg_css = (
-        f"""
-        background:
-            linear-gradient(180deg, rgba(3, 12, 24, 0.42) 0%, rgba(3, 12, 24, 0.68) 100%),
-            url("data:{mime};base64,{bg_b64}") center center / cover no-repeat fixed !important;
-        """
-        if bg_b64
-        else """
-        background:
-            radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22), rgba(3, 12, 24, 0.96) 70%) !important;
-        """
-    )
+    if bg_b64:
+        bg_css = (
+            f'background: linear-gradient(180deg, rgba(3, 12, 24, 0.34) 0%, rgba(3, 12, 24, 0.58) 100%), '
+            f'url("data:{mime};base64,{bg_b64}") center center / cover no-repeat fixed !important;'
+        )
+    else:
+        bg_css = (
+            "background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22), rgba(3, 12, 24, 0.96) 70%) !important;"
+        )
 
     st.markdown(
         f"""
@@ -884,7 +880,7 @@ def login_screen():
             }}
             .login-top-badge span {{
                 display: inline-block;
-                background: rgba(4, 18, 34, 0.72);
+                background: rgba(4, 18, 34, 0.78);
                 backdrop-filter: blur(10px);
                 border: 1px solid rgba(34, 211, 238, 0.45);
                 color: #e0f2fe;
@@ -896,7 +892,7 @@ def login_screen():
                 box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
             }}
             div[data-testid="stForm"] {{
-                background: rgba(5, 17, 33, 0.74) !important;
+                background: rgba(5, 17, 33, 0.78) !important;
                 backdrop-filter: blur(14px) !important;
                 -webkit-backdrop-filter: blur(14px) !important;
                 border: 1px solid rgba(56, 189, 248, 0.48) !important;
@@ -941,6 +937,11 @@ def login_screen():
             except Exception as e:
                 st.error(f"Wrong email or password. ({e})")
 
+
+def logout():
+    for k in ["sb", "profile", "last_logged"]:
+        st.session_state.pop(k, None)
+    st.rerun()
 
 
 # ---------- NURSE ----------
@@ -1078,7 +1079,6 @@ def nurse_view(sb, me):
 
 @st.fragment(run_every=10)
 def live_panel(sb, p):
-    """Refreshes every 10 seconds: red warning & doctor's advice."""
     st.markdown('<div class="section-card"><div class="section-label">Live Alert & Escalation Status</div>', unsafe_allow_html=True)
     al = (
         sb.table("alerts")
@@ -1127,7 +1127,6 @@ def live_panel(sb, p):
 
 @st.fragment(run_every=10)
 def telemetry_section(sb, p):
-    """Compact telemetry: graphs & table in tabs so scrolling stays minimal."""
     st.markdown('<div class="section-card"><div class="section-label">Telemetry & History</div>', unsafe_allow_html=True)
     df = show_checkups_compact(sb, p["id"], 8)
     if df is not None and not df.empty:
