@@ -1,5 +1,6 @@
 import threading, time, datetime as dt
 import urllib.parse
+import requests
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -40,42 +41,82 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------- WHATSAPP (wa.me) & ALERT SOUND HELPERS ----------
-def whatsapp_link(phone: str, message: str):
+# ---------- WHATSAPP (AUTO + wa.me) & EMERGENCY SIREN / VOICE ----------
+def clean_whatsapp_number(phone: str):
     if not phone:
         return None
-    clean_phone = "".join(ch for ch in str(phone) if ch.isdigit())
-    if clean_phone.startswith("0") and len(clean_phone) == 11:
-        clean_phone = "92" + clean_phone[1:]
-    if not clean_phone:
+    digits = "".join(ch for ch in str(phone) if ch.isdigit())
+    if digits.startswith("0") and len(digits) == 11:
+        digits = "92" + digits[1:]
+    return digits or None
+
+
+def whatsapp_link(phone: str, message: str):
+    clean = clean_whatsapp_number(phone)
+    if not clean:
         return None
-    return f"https://wa.me/{clean_phone}?text={urllib.parse.quote(message)}"
+    return f"https://wa.me/{clean}?text={urllib.parse.quote(message)}"
 
 
-def play_alert_sound():
-    """Plays a short Web Audio API beep in the browser (requires prior user interaction)."""
+def send_whatsapp_auto(phone: str, message: str):
+    clean = clean_whatsapp_number(phone)
+    if not clean:
+        return False, "No WhatsApp number saved"
+    api_key = str(st.secrets.get("CALLMEBOT_API_KEY", "")).strip()
+    if not api_key:
+        return False, "No CALLMEBOT_API_KEY in Secrets"
+    url = (
+        "https://api.callmebot.com/whatsapp.php"
+        f"?phone={urllib.parse.quote(clean)}"
+        f"&text={urllib.parse.quote(message)}"
+        f"&apikey={urllib.parse.quote(api_key)}"
+    )
+    try:
+        r = requests.get(url, timeout=10)
+        body = (r.text or "").strip()
+        ok = r.status_code == 200 and "error" not in body.lower()
+        return ok, f"HTTP {r.status_code}: {body[:100]}"
+    except Exception as e:
+        return False, str(e)
+
+
+def play_alert_sound(voice_text="Emergency NEWS2 alert"):
+    """Dual-tone hospital emergency siren + voice announcement."""
+    safe_txt = str(voice_text).replace("'", "").replace('"', "").replace("\n", " ")
     st.components.v1.html(
-        """
+        f"""
         <script>
-        (function() {
-            try {
+        (function() {{
+            try {{
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = "sine";
-                osc.frequency.value = 880;
-                gain.gain.value = 0.14;
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                setTimeout(() => {
-                    osc.stop();
-                    ctx.close();
-                }, 500);
-            } catch (e) {}
-        })();
+                if (AudioCtx) {{
+                    const ctx = new AudioCtx();
+                    const now = ctx.currentTime;
+                    const freqs = [880, 1175, 880, 1320, 880, 1320];
+                    freqs.forEach((f, i) => {{
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "sawtooth";
+                        osc.frequency.setValueAtTime(f, now + i * 0.16);
+                        gain.gain.setValueAtTime(0.001, now + i * 0.16);
+                        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.16 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.15);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.16);
+                        osc.stop(now + i * 0.16 + 0.16);
+                    }});
+                    setTimeout(() => ctx.close(), 1200);
+                }}
+                if ("speechSynthesis" in window) {{
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance("{safe_txt}");
+                    u.rate = 1.0;
+                    u.pitch = 1.05;
+                    window.speechSynthesis.speak(u);
+                }}
+            }} catch (e) {{}}
+        }})();
         </script>
         """,
         height=0,
@@ -476,7 +517,11 @@ def logout():
 def nurse_view(sb, me):
     st.subheader(f"🩺 Nurse Clinical Station – {me['ward']}")
     st.session_state.setdefault("sound_alerts", True)
-    st.toggle("Alert voice / beep sound", key="sound_alerts")
+
+    sc1, sc2 = st.columns([2, 1])
+    sc1.toggle("Emergency siren & voice alert", key="sound_alerts")
+    if sc2.button("🔊 Test Emergency Sound", use_container_width=True):
+        play_alert_sound("Emergency alert sound test successful")
 
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
@@ -511,6 +556,7 @@ def nurse_view(sb, me):
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
                 wa_buttons = []
+                auto_sent = []
                 try:
                     admin_sb = svc()
                     doc_id = p.get("doctor_id")
@@ -519,28 +565,37 @@ def nurse_view(sb, me):
                     if sched_rows and not sched_rows[0].get("on_duty", True) and sched_rows[0].get("backup_doctor_id"):
                         target_doc_id = sched_rows[0]["backup_doctor_id"]
 
-                    msg = f"ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
+                    msg = f"EMERGENCY ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
                     seen_ids = set()
                     for label_prefix, uid in [("Doctor", target_doc_id), ("Nurse", me.get("id"))]:
                         if not uid or uid in seen_ids:
                             continue
                         seen_ids.add(uid)
                         u_rows = admin_sb.table("users").select("full_name,whatsapp_phone").eq("id", uid).execute().data or []
-                        if u_rows:
-                            u = u_rows[0]
-                            link = whatsapp_link(u.get("whatsapp_phone"), msg)
-                            if link:
-                                wa_buttons.append((f"📲 WhatsApp {label_prefix} ({u.get('full_name', '')})", link))
+                        if not u_rows:
+                            continue
+                        u = u_rows[0]
+                        phone = u.get("whatsapp_phone")
+                        if not phone:
+                            continue
+                        ok, _info = send_whatsapp_auto(phone, msg)
+                        if ok:
+                            auto_sent.append(f"{label_prefix} ({u.get('full_name', '')})")
+                        link = whatsapp_link(phone, msg)
+                        if link:
+                            wa_buttons.append((f"📲 Open WhatsApp {label_prefix} ({u.get('full_name', '')})", link))
                 except Exception:
                     pass
 
                 st.error(f"UNSAFE (score {r.total}). Alert sent: {r.summary}")
+                if auto_sent:
+                    st.toast(f"Auto WhatsApp sent to {', '.join(auto_sent)}.")
                 for btn_label, link in wa_buttons:
                     st.link_button(btn_label, link, use_container_width=True)
                 if not wa_buttons:
-                    st.caption("WhatsApp number not saved for doctor/nurse.")
+                    st.warning("No WhatsApp number saved for doctor/nurse in Users table.")
                 if st.session_state.get("sound_alerts", True):
-                    play_alert_sound()
+                    play_alert_sound(f"Emergency alert for {p['full_name']}, bed {p['bed_no']}, NEWS2 score {r.total}")
             else:
                 st.success(f"Saved. Safe (score {r.total}). No alert.")
 
@@ -569,7 +624,7 @@ def live_panel(sb, p):
         if a["status"] == "unanswered":
             st.error("🔴 NO DOCTOR HAS REPLIED. Follow the normal emergency procedure of the hospital.")
             if st.session_state.get("sound_alerts", True):
-                play_alert_sound()
+                play_alert_sound(f"Urgent! Unanswered alert for {a['message']}")
         elif a["status"] in ("sent", "moved"):
             st.warning(f"⏳ Alert waiting for doctor: {a['message']}")
         else:
@@ -609,7 +664,11 @@ def show_checkups(sb, patient_id, n=15):
 def doctor_view(sb, me):
     st.subheader(f"👨‍⚕️ Physician Consultation Desk – {me['full_name']}")
     st.session_state.setdefault("sound_alerts", True)
-    st.toggle("Alert voice / beep sound", key="sound_alerts")
+
+    sc1, sc2 = st.columns([2, 1])
+    sc1.toggle("Emergency siren & voice alert", key="sound_alerts")
+    if sc2.button("🔊 Test Emergency Sound", use_container_width=True):
+        play_alert_sound("Doctor station emergency alert active")
 
     sched = sb.table("doctor_schedule").select("*").eq("doctor_id", me["id"]).execute().data
     on_duty = sched[0]["on_duty"] if sched else True
@@ -685,7 +744,7 @@ def alert_panel(sb, me):
         st.success("No open alerts.")
         return
     if st.session_state.get("sound_alerts", True):
-        play_alert_sound()
+        play_alert_sound(rows[0]["message"])
     names = staff_names(sb)
     for a in rows:
         extra = ""
