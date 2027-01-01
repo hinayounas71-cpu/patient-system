@@ -585,24 +585,16 @@ def render_citycare_deck(
           min-height: 268px;
           border-radius: 15px;
           background:
-            radial-gradient(circle at 50% 62%, {glow_soft}, transparent 58%),
-            linear-gradient(180deg, rgba(6,16,26,0.95) 0%, rgba(3,8,14,0.99) 100%);
+            radial-gradient(circle at 50% 56%, {glow_soft}, transparent 60%),
+            linear-gradient(180deg, rgba(6,16,26,0.96) 0%, rgba(3,8,14,0.99) 100%);
           border: 1px solid rgba(34, 211, 238, 0.25);
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           overflow: hidden;
-        }}
-        .holo-svg {{
-          width: 230px; height: 215px;
-          filter: drop-shadow(0 0 18px {glow_soft});
-          animation: pulsePod 2.8s ease-in-out infinite;
-        }}
-        @keyframes pulsePod {{
-          0%, 100% {{ transform: translateY(0px) scale(1); }}
-          50% {{ transform: translateY(-4px) scale(1.02); }}
+          padding-top: 8px;
         }}
         .pod-caption {{
           font-size: 0.75rem; color: #cbd5e1; letter-spacing: 0.04em;
-          margin-top: -6px; padding-bottom: 10px;
+          margin-top: -4px; padding-bottom: 10px;
         }}
         .spark-stack {{ display: flex; flex-direction: column; gap: 8px; }}
         .spark-card {{
@@ -686,30 +678,8 @@ def render_citycare_deck(
           <div class="panel">
             <div class="pod-layout">
               <div class="holo-pod">
-                <svg class="holo-svg" viewBox="0 0 240 220" fill="none">
-                  <defs>
-                    <linearGradient id="podGlass" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="{glow}" stop-opacity="0.32"/>
-                      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.10"/>
-                      <stop offset="100%" stop-color="{glow}" stop-opacity="0.38"/>
-                    </linearGradient>
-                    <radialGradient id="cloudCore" cx="50%" cy="50%" r="55%">
-                      <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.95"/>
-                      <stop offset="55%" stop-color="{glow}" stop-opacity="0.45"/>
-                      <stop offset="100%" stop-color="#082f49" stop-opacity="0.1"/>
-                    </radialGradient>
-                  </defs>
-                  <ellipse cx="120" cy="24" rx="58" ry="9" fill="#0f172a" stroke="{glow}" stroke-width="1.5"/>
-                  <path d="M62 24 L62 178 C62 192 178 192 178 178 L178 24" stroke="url(#podGlass)" stroke-width="2" fill="url(#podGlass)" fill-opacity="0.22"/>
-                  <ellipse cx="120" cy="110" rx="68" ry="18" stroke="{glow}" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="6 5"/>
-                  <path d="M78 128 H162 C175 128 184 119 184 107 C184 96 175 87 164 86 C159 73 147 64 133 64 C117 64 104 74 100 88 C97 87 94 87 91 87 C77 87 67 97 67 110 C67 120 72 128 78 128 Z"
-                        fill="url(#cloudCore)" stroke="#e0f2fe" stroke-width="1.8"/>
-                  <polyline points="82,107 102,107 111,91 122,123 134,99 145,107 160,107"
-                            stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <ellipse cx="120" cy="182" rx="76" ry="17" fill="#061322" stroke="{glow}" stroke-width="2"/>
-                  <ellipse cx="120" cy="182" rx="46" ry="9" fill="{glow}" fill-opacity="0.28"/>
-                </svg>
-                <div class="pod-caption">Cloud Telemetry &amp; Escalation Pod</div>
+                <canvas id="orbCanvas" width="260" height="220" style="width:260px;height:220px;border-radius:12px;"></canvas>
+                <div class="pod-caption">3D Biometric Orb • Telemetry Core</div>
               </div>
 
               <div class="spark-stack">
@@ -776,6 +746,78 @@ def render_citycare_deck(
           </div>
         </div>
       </div>
+
+      <script>
+      (() => {{
+        const c = document.getElementById("orbCanvas");
+        if (!c) return;
+        const ctx = c.getContext("2d");
+        const accent = "{glow}";
+        let t = 0;
+
+        const pts = Array.from({{length: 44}}, (_, i) => {{
+          const phi = Math.acos(1 - 2 * (i + 0.5) / 44);
+          const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+          return {{phi, theta}};
+        }});
+
+        function draw() {{
+          t += 0.022;
+          ctx.clearRect(0, 0, c.width, c.height);
+          const cx = c.width / 2, cy = c.height / 2 - 4, R = 64;
+
+          const ped = ctx.createRadialGradient(cx, cy + 78, 4, cx, cy + 78, 86);
+          ped.addColorStop(0, accent + "66");
+          ped.addColorStop(1, "transparent");
+          ctx.fillStyle = ped;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 78, 82, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const grad = ctx.createRadialGradient(cx - 22, cy - 24, 8, cx, cy, R + 8);
+          grad.addColorStop(0, "rgba(255,255,255,0.22)");
+          grad.addColorStop(0.55, accent + "22");
+          grad.addColorStop(1, "rgba(4,12,22,0.88)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = accent + "88";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          pts.forEach(p => {{
+            const x3 = Math.sin(p.phi) * Math.cos(p.theta + t);
+            const y3 = Math.cos(p.phi);
+            const z3 = Math.sin(p.phi) * Math.sin(p.theta + t);
+            if (z3 > -0.2) {{
+              const px = cx + x3 * R;
+              const py = cy + y3 * R;
+              const alpha = Math.max(0.15, (z3 + 1) / 2);
+              ctx.fillStyle = accent + Math.floor(alpha * 255).toString(16).padStart(2, "0");
+              ctx.beginPath();
+              ctx.arc(px, py, 1.4 + alpha * 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }}
+          }});
+
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = -46; i <= 46; i++) {{
+            const x = cx + i;
+            const phase = (i + t * 45) * 0.14;
+            const spike = Math.exp(-Math.pow((i - ((t * 28) % 60 - 30)) / 5.5, 2)) * -24;
+            const y = cy + Math.sin(phase) * 5 + spike;
+            if (i === -46) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }}
+          ctx.stroke();
+
+          requestAnimationFrame(draw);
+        }}
+        draw();
+      }})();
+      </script>
     </body>
     </html>
     """
