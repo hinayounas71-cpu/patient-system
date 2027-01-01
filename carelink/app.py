@@ -552,9 +552,12 @@ def admin_view(sb, me):
             df["Patient"] = df["patient_id"].map(pats)
             st.dataframe(df[["Time", "User", "Patient", "action"]], hide_index=True,
                          use_container_width=True)
-        else:
+                else:
             st.caption("No entries yet.")
-            def patient_view(sb, me):
+
+
+# ---------- PATIENT ----------
+def patient_view(sb, me):
     banner(
         f"Patient Portal – {me['full_name']}",
         "Personal Ward Info, Vitals History & Doctor Advice",
@@ -572,6 +575,7 @@ def admin_view(sb, me):
         ("Status", "Active", "Read-Only View"),
     ])
     st.write("")
+
 
     st.markdown('<div class="section-card"><div class="section-label">Doctor’s Advice</div>', unsafe_allow_html=True)
     adv = sb.table("advice").select("*").eq("patient_id", p["id"]) \
