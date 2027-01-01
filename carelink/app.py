@@ -554,6 +554,41 @@ def admin_view(sb, me):
                          use_container_width=True)
         else:
             st.caption("No entries yet.")
+            def patient_view(sb, me):
+    banner(
+        f"Patient Portal – {me['full_name']}",
+        "Personal Ward Info, Vitals History & Doctor Advice",
+        chip="Patient Access",
+    )
+    pats = sb.table("patients").select("*").execute().data
+    if not pats:
+        st.info("No patient profile linked yet.")
+        return
+
+    p = pats[0]
+    stat_cards([
+        ("Ward", p.get("ward") or "-", "Assigned Unit"),
+        ("Bed No", p.get("bed_no") or "-", "Current Bed"),
+        ("Status", "Active", "Read-Only View"),
+    ])
+    st.write("")
+
+    st.markdown('<div class="section-card"><div class="section-label">Doctor’s Advice</div>', unsafe_allow_html=True)
+    adv = sb.table("advice").select("*").eq("patient_id", p["id"]) \
+        .order("created_at", desc=True).limit(10).execute().data
+    if adv:
+        for x in adv:
+            st.info(f"**{fmt_time(x['created_at'])}**: {x['advice_text']}")
+    else:
+        st.caption("No advice recorded yet.")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown('<div class="section-card"><div class="section-label">My Checkup History</div>', unsafe_allow_html=True)
+    df = show_checkups(sb, p["id"], 15)
+    if df is not None and not df.empty:
+        render_vitals_graphs(df, p["full_name"])
+    st.markdown("</div>", unsafe_allow_html=True)
+
 
 
 # ---------- main ----------
@@ -571,13 +606,22 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        st.caption("SIGNED-IN STAFF MEMBER")
+        st.caption("SIGNED-IN STAFF MEMBER" if me["role"] != "patient" else "SIGNED-IN PATIENT")
         st.markdown(f"**{me['full_name']}**")
         st.caption(f"{me['role'].title()} workspace")
         st.markdown("---")
         if st.button("Log out", use_container_width=True):
             logout()
-    {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view}[me["role"]](sb, me)
+    views = {
+        "nurse": nurse_view,
+        "doctor": doctor_view,
+        "admin": admin_view,
+        "patient": patient_view,
+    }
+    if me["role"] in views:
+        views[me["role"]](sb, me)
+    else:
+        st.error(f"Unknown role: {me['role']}")
     if me["role"] == "admin":
         st.markdown("---")
         st.subheader("System Architecture, Database ERD & Automated Unit Tests")
