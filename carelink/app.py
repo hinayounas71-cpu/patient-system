@@ -41,14 +41,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ---------- WHATSAPP (CALLMEBOT) HELPER ----------
-def send_whatsapp_alert(phone: str, message: str) -> bool:
+# ---------- WHATSAPP (CALLMEBOT) & ALERT SOUND HELPERS ----------
+def send_whatsapp_alert(phone: str, message: str):
     if not phone:
-        return False
-    api_key = st.secrets.get("CALLMEBOT_API_KEY", "")
+        return False, "No WhatsApp phone saved for doctor"
+    api_key = str(st.secrets.get("CALLMEBOT_API_KEY", "")).strip()
     if not api_key:
-        return False
-    clean_phone = "".join(ch for ch in str(phone) if ch.isdigit() or ch == "+")
+        return False, "CALLMEBOT_API_KEY missing in Streamlit Secrets"
+
+    clean_phone = "".join(ch for ch in str(phone) if ch.isdigit())
+    if clean_phone.startswith("0") and len(clean_phone) == 11:
+        clean_phone = "92" + clean_phone[1:]
+
     url = (
         "https://api.callmebot.com/whatsapp.php"
         f"?phone={urllib.parse.quote(clean_phone)}"
@@ -57,9 +61,41 @@ def send_whatsapp_alert(phone: str, message: str) -> bool:
     )
     try:
         r = requests.get(url, timeout=10)
-        return r.status_code == 200
-    except Exception:
-        return False
+        body = (r.text or "").strip()
+        ok = r.status_code == 200 and "error" not in body.lower()
+        return ok, f"HTTP {r.status_code}: {body[:120]}"
+    except Exception as e:
+        return False, f"Request failed: {e}"
+
+
+def play_alert_sound():
+    """Plays a short Web Audio API beep in the browser (requires prior user interaction)."""
+    st.components.v1.html(
+        """
+        <script>
+        (function() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.value = 880;
+                gain.gain.value = 0.14;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => {
+                    osc.stop();
+                    ctx.close();
+                }, 500);
+            } catch (e) {}
+        })();
+        </script>
+        """,
+        height=0,
+    )
 
 
 # ---------- background job: moves unanswered alerts to backup doctor ----------
@@ -455,6 +491,9 @@ def logout():
 # ---------- NURSE ----------
 def nurse_view(sb, me):
     st.subheader(f"🩺 Nurse Clinical Station – {me['ward']}")
+    st.session_state.setdefault("sound_alerts", True)
+    st.toggle("Alert voice / beep sound", key="sound_alerts")
+
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
         st.info("No patients in your ward.")
@@ -487,6 +526,7 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
+                wp_ok, wp_info = False, "Skipped"
                 try:
                     admin_sb = svc()
                     doc_id = p.get("doctor_id")
@@ -497,10 +537,16 @@ def nurse_view(sb, me):
                     doc_rows = admin_sb.table("users").select("whatsapp_phone").eq("id", target_doc_id).execute().data or []
                     wp_phone = doc_rows[0].get("whatsapp_phone") if doc_rows else None
                     msg = f"ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
-                    send_whatsapp_alert(wp_phone, msg)
-                except Exception:
-                    pass
+                    wp_ok, wp_info = send_whatsapp_alert(wp_phone, msg)
+                except Exception as e:
+                    wp_info = str(e)
                 st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}")
+                if wp_ok:
+                    st.toast("WhatsApp alert sent to doctor.")
+                else:
+                    st.warning(f"WhatsApp not sent ({wp_info})")
+                if st.session_state.get("sound_alerts", True):
+                    play_alert_sound()
             else:
                 st.success(f"Saved. Safe (score {r.total}). No alert.")
 
@@ -528,6 +574,8 @@ def live_panel(sb, p):
         a = al[0]
         if a["status"] == "unanswered":
             st.error("🔴 NO DOCTOR HAS REPLIED. Follow the normal emergency procedure of the hospital.")
+            if st.session_state.get("sound_alerts", True):
+                play_alert_sound()
         elif a["status"] in ("sent", "moved"):
             st.warning(f"⏳ Alert waiting for doctor: {a['message']}")
         else:
@@ -566,6 +614,8 @@ def show_checkups(sb, patient_id, n=15):
 # ---------- DOCTOR ----------
 def doctor_view(sb, me):
     st.subheader(f"👨‍⚕️ Physician Consultation Desk – {me['full_name']}")
+    st.session_state.setdefault("sound_alerts", True)
+    st.toggle("Alert voice / beep sound", key="sound_alerts")
 
     sched = sb.table("doctor_schedule").select("*").eq("doctor_id", me["id"]).execute().data
     on_duty = sched[0]["on_duty"] if sched else True
@@ -640,6 +690,8 @@ def alert_panel(sb, me):
     if not rows:
         st.success("No open alerts.")
         return
+    if st.session_state.get("sound_alerts", True):
+        play_alert_sound()
     names = staff_names(sb)
     for a in rows:
         extra = ""
@@ -746,10 +798,11 @@ def admin_view(sb, me):
             c[0].write(names.get(s["doctor_id"], s["doctor_id"]))
             c[1].write("On Duty" if s.get("on_duty") else "Off Duty")
             current_backup = names.get(s.get("backup_doctor_id"), "-")
+            opts = ["-"] + list(doc_opts.keys())
             pick = c[2].selectbox(
                 "Backup",
-                ["-"] + list(doc_opts.keys()),
-                index=(["-"] + list(doc_opts.keys())).index(current_backup) if current_backup in doc_opts else 0,
+                opts,
+                index=opts.index(current_backup) if current_backup in opts else 0,
                 key=f"bk_{s['doctor_id']}",
                 label_visibility="collapsed"
             )
