@@ -1,9 +1,7 @@
-import base64
 import threading
 import time
 import datetime as dt
 import html as _html
-from pathlib import Path
 import urllib.parse
 import pandas as pd
 import plotly.graph_objects as go
@@ -25,7 +23,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------- dark command-center SaaS styling ----------
+# ---------- clean command-center styling (no login bg image / no NameError) ----------
 st.markdown(
     """
     <style>
@@ -811,79 +809,17 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
     )
 
 
-def get_bg_image():
-    base_dir = Path(__file__).resolve().parent
-    candidates = [
-        ("login_bg.jpg", "image/jpeg"),
-        ("login_bg.jpeg", "image/jpeg"),
-        ("login_bg.png", "image/png"),
-        ("login_bg.webp", "image/webp"),
-        ("assets/login_bg.jpg", "image/jpeg"),
-        ("assets/login_bg.png", "image/png"),
-    ]
-    for rel, mime in candidates:
-        p = base_dir / rel
-        if p.exists():
-            return base64.b64encode(p.read_bytes()).decode(), mime
-
-    for ext, mime in [
-        ("*.jpg", "image/jpeg"),
-        ("*.jpeg", "image/jpeg"),
-        ("*.png", "image/png"),
-        ("*.webp", "image/webp"),
-    ]:
-        matches = sorted(base_dir.glob(ext))
-        if matches:
-            return base64.b64encode(matches[0].read_bytes()).decode(), mime
-
-    return None, None
-
-
 # ---------- login ----------
 def login_screen():
-    bg_b64, mime = get_bg_image()
-
     st.markdown(
         """
         <style>
             [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
                 display: none !important;
             }
-            header[data-testid="stHeader"] {
-                background: transparent !important;
-                border-bottom: none !important;
-            }
-            [data-testid="stAppViewContainer"], .stApp, .main {
-                background: transparent !important;
-            }
             .block-container {
-                position: relative;
-                z-index: 5;
-                padding-top: 2.2rem !important;
-                padding-bottom: 1.5rem !important;
-                max-width: 100% !important;
-                min-height: 100vh;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-            }
-            .login-bg-img {
-                position: fixed;
-                inset: 0;
-                width: 100vw;
-                height: 100vh;
-                object-fit: cover;
-                z-index: 1;
-                pointer-events: none;
-            }
-            .login-bg-scrim {
-                position: fixed;
-                inset: 0;
-                width: 100vw;
-                height: 100vh;
-                z-index: 2;
-                pointer-events: none;
-                background: linear-gradient(180deg, rgba(3, 12, 24, 0.35) 0%, rgba(3, 12, 24, 0.65) 100%);
+                padding-top: 4.5rem !important;
+                max-width: 1120px !important;
             }
             .login-top-badge {
                 text-align: center;
@@ -891,36 +827,21 @@ def login_screen():
             }
             .login-top-badge span {
                 display: inline-block;
-                background: rgba(4, 18, 34, 0.85);
-                border: 1px solid rgba(34, 211, 238, 0.5);
+                background: #081320;
+                border: 1px solid rgba(34, 211, 238, 0.45);
                 color: #e0f2fe;
                 padding: 8px 18px;
                 border-radius: 999px;
                 font-size: 0.92rem;
                 font-weight: 800;
             }
-            div[data-testid="stForm"] {
-                background: rgba(5, 17, 33, 0.84) !important;
-                backdrop-filter: blur(14px) !important;
-                border: 1px solid rgba(56, 189, 248, 0.5) !important;
-                border-radius: 18px !important;
-                padding: 22px 24px !important;
-            }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
-    if bg_b64:
-        st.markdown(
-            f'<img class="login-bg-img" src="data:{mime};base64,{bg_b64}" alt="bg" />'
-            '<div class="login-bg-scrim"></div>',
-            unsafe_allow_html=True,
-        )
-
-    _, c, _ = st.columns([1.35, 1.05, 1.35])
+    _, c, _ = st.columns([1.2, 1.0, 1.2])
     with c:
-        st.caption(f"BG loaded: {bool(bg_b64)} ({mime or 'none'})")
         st.markdown(
             '<div class="login-top-badge"><span>CareLink Clinical OS • Zero-Trust Login</span></div>',
             unsafe_allow_html=True,
