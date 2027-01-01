@@ -29,14 +29,14 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         header[data-testid="stHeader"] {
-            background: rgba(7, 11, 20, 0.94) !important;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            background: rgba(5, 11, 20, 0.95) !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.16);
         }
         .stApp {
             background:
-                radial-gradient(900px 420px at 8% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
-                radial-gradient(760px 380px at 95% 0%, rgba(14, 165, 233, 0.12), transparent 55%),
-                #070b14 !important;
+                radial-gradient(900px 420px at 8% -5%, rgba(34, 211, 238, 0.14), transparent 60%),
+                radial-gradient(760px 380px at 95% 0%, rgba(14, 165, 233, 0.14), transparent 55%),
+                #050b14 !important;
             color: #f1f5f9;
         }
         .block-container {
@@ -45,8 +45,8 @@ st.markdown(
             max-width: 1420px;
         }
         [data-testid="stSidebar"] {
-            background: #0a101d;
-            border-right: 1px solid rgba(148, 163, 184, 0.16);
+            background: #07111e;
+            border-right: 1px solid rgba(56, 189, 248, 0.18);
         }
         [data-testid="stSidebar"] > div:first-child {
             padding-top: 1.2rem;
@@ -54,8 +54,8 @@ st.markdown(
 
         /* Top Command Header */
         .cl-header {
-            background: linear-gradient(120deg, #0b192c 0%, #0e2a36 55%, #0b3b36 100%);
-            border: 1px solid rgba(52, 211, 153, 0.25);
+            background: linear-gradient(120deg, #071628 0%, #09283d 55%, #073344 100%);
+            border: 1px solid rgba(34, 211, 238, 0.28);
             color: #f8fafc;
             border-radius: 16px;
             padding: 20px 26px;
@@ -66,7 +66,7 @@ st.markdown(
             align-items: center;
             gap: 16px;
             overflow: visible;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
         }
         .cl-title {
             font-size: 1.45rem;
@@ -80,9 +80,9 @@ st.markdown(
             margin-top: 4px;
         }
         .cl-chip {
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            color: #34d399;
+            background: rgba(34, 211, 238, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #22d3ee;
             padding: 7px 14px;
             border-radius: 999px;
             font-size: 0.78rem;
@@ -94,15 +94,15 @@ st.markdown(
         .stat-box {
             position: relative;
             overflow: visible;
-            background: linear-gradient(180deg, rgba(17, 27, 46, 0.96) 0%, rgba(11, 18, 32, 0.98) 100%);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-            border-top: 3px solid #10b981;
+            background: linear-gradient(180deg, rgba(10, 22, 38, 0.96) 0%, rgba(6, 13, 24, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            border-top: 3px solid #22d3ee;
             border-radius: 14px;
             padding: 16px 18px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
         }
         .stat-box:hover {
-            border-color: rgba(52, 211, 153, 0.45);
+            border-color: rgba(34, 211, 238, 0.48);
         }
         .stat-title {
             font-size: 0.72rem;
@@ -125,19 +125,19 @@ st.markdown(
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            background: rgba(16, 185, 129, 0.14);
-            color: #34d399;
+            background: rgba(34, 211, 238, 0.14);
+            color: #22d3ee;
         }
 
         /* Section Cards & Sidebar Brand */
         .section-card {
-            background: #0e1626;
-            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: #081320;
+            border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 14px;
             padding: 16px 18px;
             margin-bottom: 14px;
             overflow: visible;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
         }
         .section-label {
             font-size: 0.96rem;
@@ -146,16 +146,16 @@ st.markdown(
             margin-bottom: 8px;
         }
         .carelink-brand {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.28);
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(34, 211, 238, 0.28);
             border-radius: 12px;
             padding: 12px 14px;
             margin-bottom: 14px;
         }
         .carelink-mark {
             display: inline-block;
-            background: #10b981;
-            color: #052e23;
+            background: #22d3ee;
+            color: #04202b;
             font-weight: 900;
             border-radius: 7px;
             padding: 2px 8px;
@@ -172,8 +172,8 @@ st.markdown(
             margin-top: 4px;
         }
         .sidebar-meta {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(8, 19, 32, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 12px;
             padding: 10px 12px;
             margin-bottom: 12px;
@@ -187,9 +187,9 @@ st.markdown(
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            background: rgba(16, 185, 129, 0.16);
-            color: #34d399;
-            border: 1px solid rgba(52, 211, 153, 0.35);
+            background: rgba(34, 211, 238, 0.16);
+            color: #22d3ee;
+            border: 1px solid rgba(34, 211, 238, 0.35);
         }
 
         /* Bento Command Deck */
@@ -200,8 +200,8 @@ st.markdown(
             margin-bottom: 14px;
         }
         .bento-card {
-            background: linear-gradient(180deg, rgba(14, 24, 38, 0.96) 0%, rgba(7, 13, 22, 0.98) 100%);
-            border: 1px solid rgba(45, 212, 191, 0.22);
+            background: linear-gradient(180deg, rgba(10, 22, 38, 0.96) 0%, rgba(5, 11, 20, 0.98) 100%);
+            border: 1px solid rgba(34, 211, 238, 0.24);
             border-radius: 16px;
             padding: 16px;
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
@@ -212,9 +212,9 @@ st.markdown(
             align-items: center;
             justify-content: center;
             min-height: 190px;
-            background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.06) 55%, transparent 75%);
+            background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.2), rgba(14, 165, 233, 0.08) 55%, transparent 75%);
             border-radius: 14px;
-            border: 1px solid rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(34, 211, 238, 0.22);
         }
         .vital-mini-grid {
             display: grid;
@@ -223,8 +223,8 @@ st.markdown(
             margin-top: 12px;
         }
         .vital-tile {
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(8, 19, 32, 0.92);
+            border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 12px;
             padding: 10px 12px;
         }
@@ -237,12 +237,12 @@ st.markdown(
         .vital-v {
             font-size: 1.35rem;
             font-weight: 800;
-            color: #34d399;
+            color: #22d3ee;
             margin-top: 2px;
         }
         .ai-bubble {
-            background: rgba(16, 185, 129, 0.1);
-            border-left: 3px solid #10b981;
+            background: rgba(14, 165, 233, 0.12);
+            border-left: 3px solid #38bdf8;
             border-radius: 10px;
             padding: 10px 12px;
             font-size: 0.84rem;
@@ -256,8 +256,8 @@ st.markdown(
         }
 
         div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: #0e1626;
-            border: 1px solid rgba(148, 163, 184, 0.18);
+            background-color: #081320;
+            border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 14px;
             padding: 12px;
         }
@@ -266,31 +266,31 @@ st.markdown(
         .stButton > button, .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
             border-radius: 10px !important;
             font-weight: 700 !important;
-            border: 1px solid rgba(148, 163, 184, 0.28) !important;
-            background: #131f35 !important;
+            border: 1px solid rgba(56, 189, 248, 0.28) !important;
+            background: #0d2138 !important;
             color: #f8fafc !important;
         }
         .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            background: #10b981 !important;
-            color: #042018 !important;
-            border-color: #10b981 !important;
+            background: #22d3ee !important;
+            color: #04202b !important;
+            border-color: #22d3ee !important;
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
             margin-bottom: 10px;
         }
         .stTabs [data-baseweb="tab"] {
-            background: #0e1626;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: #081320;
+            border: 1px solid rgba(56, 189, 248, 0.2);
             border-radius: 10px;
             padding: 8px 18px;
             font-weight: 700;
             color: #cbd5e1;
         }
         .stTabs [aria-selected="true"] {
-            background: #10b981 !important;
-            color: #042018 !important;
-            border-color: #10b981 !important;
+            background: #22d3ee !important;
+            color: #04202b !important;
+            border-color: #22d3ee !important;
         }
     </style>
     """,
@@ -306,7 +306,7 @@ def banner(title, subtitle, chip="RLS Active"):
                 <div class="cl-title">{title}</div>
                 <div class="cl-sub">{subtitle}</div>
             </div>
-            <div class="cl-chip">🛡️ {chip}</div>
+            <div class="cl-chip">☁️ {chip}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -418,39 +418,48 @@ def build_vitals_figures(df, patient_name):
             y=ordered["Score"],
             mode="lines+markers",
             name="NEWS2 Score",
-            line=dict(color="#10b981", width=3),
-            marker=dict(size=8, color="#f97316"),
+            line=dict(color="#22d3ee", width=3),
+            marker=dict(size=8, color="#38bdf8", line=dict(color="#07131f", width=1.5)),
             fill="tozeroy",
-            fillcolor="rgba(16, 185, 129, 0.16)",
+            fillcolor="rgba(34, 211, 238, 0.16)",
         )
     )
-    fig1.add_hline(y=5, line_dash="dash", line_color="#ef4444", annotation_text="Unsafe Threshold (5)")
+    fig1.add_hline(y=5, line_dash="dash", line_color="#f59e0b", annotation_text="Unsafe (5)")
     fig1.update_layout(
         title=f"NEWS2 Risk Trend – {patient_name}",
-        height=275,
-        margin=dict(l=20, r=20, t=44, b=20),
-        paper_bgcolor="#0e1626",
-        plot_bgcolor="#09101d",
-        font=dict(color="#e2e8f0"),
+        height=280,
+        margin=dict(l=24, r=20, t=44, b=24),
+        paper_bgcolor="#081320",
+        plot_bgcolor="#050d17",
+        font=dict(color="#cbd5e1"),
+        xaxis=dict(showgrid=False),
+        yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
     )
 
     latest = ordered.iloc[-1]
+    labels = ["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"]
+    values = [latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]]
+    colors = ["#22d3ee", "#06b6d4", "#3b82f6", "#60a5fa", "#f59e0b"]
+
     fig2 = go.Figure()
     fig2.add_trace(
         go.Bar(
-            x=["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"],
-            y=[latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]],
-            marker_color=["#10b981", "#06b6d4", "#3b82f6", "#f59e0b", "#ef4444"],
-            name="Latest Reading",
+            x=labels,
+            y=values,
+            marker=dict(color=colors, line=dict(color="rgba(226,232,240,0.25)", width=1)),
+            text=values,
+            textposition="outside",
         )
     )
     fig2.update_layout(
         title="Latest Vitals Snapshot",
-        height=265,
-        margin=dict(l=20, r=20, t=44, b=20),
-        paper_bgcolor="#0e1626",
-        plot_bgcolor="#09101d",
-        font=dict(color="#e2e8f0"),
+        height=280,
+        margin=dict(l=24, r=20, t=44, b=24),
+        paper_bgcolor="#081320",
+        plot_bgcolor="#050d17",
+        font=dict(color="#cbd5e1"),
+        xaxis=dict(showgrid=False),
+        yaxis=dict(gridcolor="rgba(148,163,184,0.12)"),
     )
     return fig1, fig2
 
@@ -472,11 +481,11 @@ def render_pulse_stage(patient_name, ward_bed, vitals, alert_status="safe", advi
         f"""
         <div class="bento-grid">
             <div class="bento-card">
-                <div class="vital-k">Patient Core</div>
+                <div class="vital-k">Cloud Telemetry Node</div>
                 <div style="font-weight:800;color:#fff;margin-top:4px;">{patient_name}</div>
                 <div style="font-size:0.78rem;color:#94a3b8;">{ward_bed}</div>
                 <div class="holo-stage" style="margin-top:10px;">
-                    <div style="font-size:1.35rem;font-weight:800;color:#34d399;">NEWS2 {score}</div>
+                    <div style="font-size:1.35rem;font-weight:800;color:#22d3ee;">NEWS2 {score}</div>
                     <div style="font-size:0.76rem;color:#cbd5e1;margin-top:4px;">Status: {alert_status.upper()}</div>
                 </div>
             </div>
@@ -510,7 +519,7 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
         <div class="bento-grid">
             <div style="display:flex;flex-direction:column;gap:14px;">
                 <div class="bento-card">
-                    <div class="vital-k">Patient Overview <span style="color:#34d399;margin-left:6px;">● Live</span></div>
+                    <div class="vital-k">Patient Overview <span style="color:#22d3ee;margin-left:6px;">● Live</span></div>
                     <div style="font-size:2.1rem;font-weight:800;color:#fff;margin-top:4px;">{patients_count}</div>
                     <div style="font-size:0.8rem;color:#94a3b8;">Active monitored profiles</div>
                 </div>
@@ -529,8 +538,8 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
                     <span class="cl-chip">NEWS2: {v["score"]}</span>
                 </div>
                 <div class="holo-stage">
-                    <div style="font-size:0.76rem;color:#6ee7b7;letter-spacing:0.08em;text-transform:uppercase;">
-                        Telemetry Core Active
+                    <div style="font-size:0.76rem;color:#67e8f9;letter-spacing:0.08em;text-transform:uppercase;">
+                        Cloud Telemetry Core Active
                     </div>
                 </div>
                 <div class="vital-mini-grid">
@@ -545,7 +554,7 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
                 <div class="ai-bubble">{advice_html}</div>
                 <div style="margin-top:16px;">
                     <div class="vital-k">Ward Occupancy Estimate</div>
-                    <div style="font-size:1.5rem;font-weight:800;color:#34d399;margin-top:2px;">{occupied_pct}%</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:#22d3ee;margin-top:2px;">{occupied_pct}%</div>
                 </div>
             </div>
         </div>
