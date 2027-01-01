@@ -80,6 +80,42 @@ def send_whatsapp_auto(phone: str, message: str):
         return False, str(e)
 
 
+def render_whatsapp_alert_buttons(admin_sb, p, nurse_user, score, summary):
+    msg = f"EMERGENCY ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {score} - {summary}"
+    doc_id = p.get("doctor_id")
+    target_doc_id = doc_id
+    try:
+        sched_rows = admin_sb.table("doctor_schedule").select("*").eq("doctor_id", doc_id).execute().data or []
+        if sched_rows and not sched_rows[0].get("on_duty", True) and sched_rows[0].get("backup_doctor_id"):
+            target_doc_id = sched_rows[0]["backup_doctor_id"]
+    except Exception:
+        pass
+
+    shown = False
+    for role_lbl, uid in [("Doctor", target_doc_id), ("Nurse", nurse_user.get("id"))]:
+        if not uid:
+            continue
+        phone = None
+        name = role_lbl
+        try:
+            rows = admin_sb.table("users").select("full_name,whatsapp_phone").eq("id", uid).execute().data or []
+            if rows:
+                name = rows[0].get("full_name") or role_lbl
+                phone = rows[0].get("whatsapp_phone")
+        except Exception:
+            pass
+
+        clean = clean_whatsapp_number(phone)
+        if clean:
+            url = f"https://wa.me/{clean}?text={urllib.parse.quote(msg)}"
+            st.link_button(f"📲 WhatsApp {role_lbl} ({name})", url, use_container_width=True)
+            shown = True
+
+    if not shown:
+        fallback_url = f"https://wa.me/?text={urllib.parse.quote(msg)}"
+        st.link_button("📲 Open WhatsApp (Select Contact Manually)", fallback_url, use_container_width=True)
+
+
 def play_alert_sound(voice_text="Emergency NEWS2 alert"):
     """Dual-tone hospital emergency siren + voice announcement."""
     safe_txt = str(voice_text).replace("'", "").replace('"', "").replace("\n", " ")
@@ -508,7 +544,7 @@ def login_screen():
 
 
 def logout():
-    for k in ["sb", "profile", "last_logged"]:
+    for k in ["sb", "profile", "last_logged", "last_unsafe_alert"]:
         st.session_state.pop(k, None)
     st.rerun()
 
@@ -555,7 +591,6 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
-                wa_buttons = []
                 auto_sent = []
                 try:
                     admin_sb = svc()
@@ -581,23 +616,27 @@ def nurse_view(sb, me):
                         ok, _info = send_whatsapp_auto(phone, msg)
                         if ok:
                             auto_sent.append(f"{label_prefix} ({u.get('full_name', '')})")
-                        link = whatsapp_link(phone, msg)
-                        if link:
-                            wa_buttons.append((f"📲 Open WhatsApp {label_prefix} ({u.get('full_name', '')})", link))
                 except Exception:
                     pass
 
+                st.session_state["last_unsafe_alert"] = {
+                    "patient_id": p["id"],
+                    "score": r.total,
+                    "summary": r.summary,
+                }
                 st.error(f"UNSAFE (score {r.total}). Alert sent: {r.summary}")
                 if auto_sent:
                     st.toast(f"Auto WhatsApp sent to {', '.join(auto_sent)}.")
-                for btn_label, link in wa_buttons:
-                    st.link_button(btn_label, link, use_container_width=True)
-                if not wa_buttons:
-                    st.warning("No WhatsApp number saved for doctor/nurse in Users table.")
+                render_whatsapp_alert_buttons(svc(), p, me, r.total, r.summary)
                 if st.session_state.get("sound_alerts", True):
                     play_alert_sound(f"Emergency alert for {p['full_name']}, bed {p['bed_no']}, NEWS2 score {r.total}")
             else:
                 st.success(f"Saved. Safe (score {r.total}). No alert.")
+
+        last_u = st.session_state.get("last_unsafe_alert")
+        if last_u and last_u.get("patient_id") == p["id"]:
+            st.markdown("#### 📲 WhatsApp Alert Actions")
+            render_whatsapp_alert_buttons(svc(), p, me, last_u["score"], last_u["summary"])
 
         chk_rows = sb.table("checkups").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(10).execute().data
         adv_rows = sb.table("advice").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(5).execute().data
