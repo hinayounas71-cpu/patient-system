@@ -42,8 +42,8 @@ st.markdown(
             color: #f1f5f9;
         }
         .block-container {
-            padding-top: 3.6rem !important;
-            padding-bottom: 2.5rem !important;
+            padding-top: 3.2rem !important;
+            padding-bottom: 2.0rem !important;
             max-width: 1420px;
         }
         [data-testid="stSidebar"] {
@@ -60,9 +60,9 @@ st.markdown(
             border: 1px solid rgba(34, 211, 238, 0.28);
             color: #f8fafc;
             border-radius: 16px;
-            padding: 20px 26px;
+            padding: 16px 22px;
             margin-top: 4px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -71,23 +71,23 @@ st.markdown(
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
         }
         .cl-title {
-            font-size: 1.45rem;
+            font-size: 1.38rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: #ffffff;
         }
         .cl-sub {
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             color: #94a3b8;
-            margin-top: 4px;
+            margin-top: 3px;
         }
         .cl-chip {
             background: rgba(34, 211, 238, 0.14);
             border: 1px solid rgba(34, 211, 238, 0.45);
             color: #22d3ee;
-            padding: 7px 14px;
+            padding: 6px 13px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             white-space: nowrap;
         }
@@ -100,11 +100,8 @@ st.markdown(
             border: 1px solid rgba(56, 189, 248, 0.18);
             border-top: 3px solid #22d3ee;
             border-radius: 14px;
-            padding: 16px 18px;
+            padding: 14px 16px;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
-        }
-        .stat-box:hover {
-            border-color: rgba(34, 211, 238, 0.48);
         }
         .stat-title {
             font-size: 0.72rem;
@@ -114,18 +111,18 @@ st.markdown(
             letter-spacing: 0.08em;
         }
         .stat-num {
-            font-size: 1.7rem;
+            font-size: 1.6rem;
             font-weight: 800;
             color: #f8fafc;
-            margin-top: 4px;
+            margin-top: 3px;
             font-variant-numeric: tabular-nums;
         }
         .stat-tag {
             display: inline-block;
-            margin-top: 6px;
-            padding: 3px 10px;
+            margin-top: 5px;
+            padding: 2px 9px;
             border-radius: 999px;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             background: rgba(34, 211, 238, 0.14);
             color: #22d3ee;
@@ -136,8 +133,8 @@ st.markdown(
             background: #081320;
             border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 14px;
-            padding: 16px 18px;
-            margin-bottom: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
             overflow: visible;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
         }
@@ -145,7 +142,7 @@ st.markdown(
             display: none;
         }
         .section-label {
-            font-size: 0.96rem;
+            font-size: 0.95rem;
             font-weight: 800;
             color: #f8fafc;
             margin-bottom: 8px;
@@ -201,14 +198,14 @@ st.markdown(
         .bento-grid {
             display: grid;
             grid-template-columns: 1.05fr 1.7fr 0.95fr;
-            gap: 14px;
-            margin-bottom: 14px;
+            gap: 12px;
+            margin-bottom: 12px;
         }
         .bento-card {
             background: linear-gradient(180deg, rgba(10, 22, 38, 0.96) 0%, rgba(5, 11, 20, 0.98) 100%);
             border: 1px solid rgba(34, 211, 238, 0.24);
             border-radius: 16px;
-            padding: 16px;
+            padding: 14px;
             box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
         }
         .holo-stage {
@@ -216,7 +213,7 @@ st.markdown(
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 190px;
+            min-height: 160px;
             background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.2), rgba(14, 165, 233, 0.08) 55%, transparent 75%);
             border-radius: 14px;
             border: 1px solid rgba(34, 211, 238, 0.22);
@@ -224,14 +221,14 @@ st.markdown(
         .vital-mini-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 12px;
+            gap: 8px;
+            margin-top: 10px;
         }
         .vital-tile {
             background: rgba(8, 19, 32, 0.92);
             border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 12px;
-            padding: 10px 12px;
+            padding: 8px 10px;
         }
         .vital-k {
             font-size: 0.7rem;
@@ -240,7 +237,7 @@ st.markdown(
             letter-spacing: 0.06em;
         }
         .vital-v {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             font-weight: 800;
             color: #22d3ee;
             margin-top: 2px;
@@ -249,10 +246,10 @@ st.markdown(
             background: rgba(14, 165, 233, 0.12);
             border-left: 3px solid #38bdf8;
             border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 0.84rem;
+            padding: 9px 11px;
+            font-size: 0.82rem;
             color: #e2e8f0;
-            margin-top: 8px;
+            margin-top: 6px;
         }
         @media (max-width: 1100px) {
             .bento-grid {
@@ -264,7 +261,7 @@ st.markdown(
             background-color: #081320;
             border: 1px solid rgba(56, 189, 248, 0.18);
             border-radius: 14px;
-            padding: 12px;
+            padding: 10px;
         }
 
         /* Buttons & Tabs */
@@ -282,13 +279,13 @@ st.markdown(
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .stTabs [data-baseweb="tab"] {
             background: #081320;
             border: 1px solid rgba(56, 189, 248, 0.2);
             border-radius: 10px;
-            padding: 8px 18px;
+            padding: 6px 14px;
             font-weight: 700;
             color: #cbd5e1;
         }
@@ -424,7 +421,7 @@ def build_vitals_figures(df, patient_name):
             mode="lines+markers",
             name="NEWS2 Score",
             line=dict(color="#22d3ee", width=3),
-            marker=dict(size=8, color="#38bdf8", line=dict(color="#07131f", width=1.5)),
+            marker=dict(size=7, color="#38bdf8", line=dict(color="#07131f", width=1.5)),
             fill="tozeroy",
             fillcolor="rgba(34, 211, 238, 0.16)",
         )
@@ -432,8 +429,8 @@ def build_vitals_figures(df, patient_name):
     fig1.add_hline(y=5, line_dash="dash", line_color="#f59e0b", annotation_text="Unsafe (5)")
     fig1.update_layout(
         title=f"NEWS2 Risk Trend – {patient_name}",
-        height=280,
-        margin=dict(l=24, r=20, t=44, b=24),
+        height=220,
+        margin=dict(l=20, r=16, t=36, b=20),
         paper_bgcolor="#081320",
         plot_bgcolor="#050d17",
         font=dict(color="#cbd5e1"),
@@ -458,8 +455,8 @@ def build_vitals_figures(df, patient_name):
     )
     fig2.update_layout(
         title="Latest Vitals Snapshot",
-        height=280,
-        margin=dict(l=24, r=20, t=44, b=24),
+        height=220,
+        margin=dict(l=20, r=16, t=36, b=20),
         paper_bgcolor="#081320",
         plot_bgcolor="#050d17",
         font=dict(color="#cbd5e1"),
@@ -494,7 +491,7 @@ def render_citycare_deck(
 
     queue_html = ""
     if queue_items:
-        for item in queue_items[:4]:
+        for item in queue_items[:3]:
             label = _html.escape(str(item.get("label", "Patient")))
             tag = _html.escape(str(item.get("tag", "NEWS2 Alert")))
             age = _html.escape(str(item.get("age", "Live")))
@@ -540,130 +537,113 @@ def render_citycare_deck(
             radial-gradient(circle at 46% 36%, {glow_soft}, transparent 42%),
             linear-gradient(180deg, #070d14 0%, #04080d 100%);
           border: 1px solid rgba(148, 163, 184, 0.18);
-          border-radius: 18px;
-          padding: 16px;
+          border-radius: 16px;
+          padding: 13px;
         }}
         .top-bar {{
           display: flex; justify-content: space-between; align-items: center;
-          margin-bottom: 14px; gap: 12px;
+          margin-bottom: 10px; gap: 12px;
         }}
-        .title {{ font-size: 1.25rem; font-weight: 800; color: #f8fafc; }}
-        .sub {{ font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }}
+        .title {{ font-size: 1.15rem; font-weight: 800; color: #f8fafc; }}
+        .sub {{ font-size: 0.75rem; color: #94a3b8; margin-top: 1px; }}
         .pill {{
-          padding: 5px 12px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+          padding: 4px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
           color: {glow}; background: rgba(15, 23, 42, 0.85); border: 1px solid {glow};
           white-space: nowrap;
         }}
         .hero-grid {{
           display: grid;
-          grid-template-columns: 0.82fr 2.05fr 0.96fr;
-          gap: 12px;
-          margin-bottom: 12px;
+          grid-template-columns: 0.8fr 2.1fr 0.95fr;
+          gap: 10px;
+          margin-bottom: 10px;
         }}
-        .stack {{ display: flex; flex-direction: column; gap: 12px; }}
+        .stack {{ display: flex; flex-direction: column; gap: 10px; }}
         .panel {{
           background: rgba(11, 17, 24, 0.92);
           border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 15px;
-          padding: 14px;
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+          border-radius: 13px;
+          padding: 11px;
         }}
-        .p-lbl {{ font-size: 0.78rem; color: #94a3b8; font-weight: 700; display:flex; justify-content:space-between; align-items:center; }}
-        .live-chip {{ font-size: 0.68rem; color: #34d399; background: rgba(16,185,129,0.14); padding: 2px 8px; border-radius: 999px; }}
-        .num-big {{ font-size: 2.05rem; font-weight: 800; color: #fff; margin-top: 8px; }}
-        .num-warn {{ font-size: 2rem; font-weight: 800; color: #f59e0b; margin-top: 8px; }}
-        .muted {{ font-size: 0.73rem; color: #64748b; margin-top: 4px; }}
+        .p-lbl {{ font-size: 0.74rem; color: #94a3b8; font-weight: 700; display:flex; justify-content:space-between; align-items:center; }}
+        .live-chip {{ font-size: 0.65rem; color: #34d399; background: rgba(16,185,129,0.14); padding: 2px 7px; border-radius: 999px; }}
+        .num-big {{ font-size: 1.75rem; font-weight: 800; color: #fff; margin-top: 4px; }}
+        .num-warn {{ font-size: 1.7rem; font-weight: 800; color: #f59e0b; margin-top: 4px; }}
+        .muted {{ font-size: 0.7rem; color: #64748b; margin-top: 2px; }}
 
         .pod-layout {{
           display: grid;
-          grid-template-columns: 1.55fr 0.95fr;
-          gap: 12px;
+          grid-template-columns: 1.5fr 1fr;
+          gap: 10px;
           align-items: center;
         }}
         .holo-pod {{
           position: relative;
-          min-height: 274px;
-          border-radius: 15px;
+          min-height: 215px;
+          border-radius: 12px;
           background:
             radial-gradient(circle at 50% 58%, {glow_soft}, transparent 60%),
             linear-gradient(180deg, rgba(6,16,26,0.96) 0%, rgba(3,8,14,0.99) 100%);
           border: 1px solid rgba(34, 211, 238, 0.25);
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           overflow: hidden;
-          padding-top: 8px;
+          padding-top: 4px;
         }}
-        .body-svg {{
-          width: 240px; height: 228px;
-          filter: drop-shadow(0 0 18px {glow_soft});
-        }}
-        .scan-line {{
-          animation: scanMove 3.2s ease-in-out infinite;
-        }}
+        .body-svg {{ width: 205px; height: 185px; filter: drop-shadow(0 0 16px {glow_soft}); }}
+        .scan-line {{ animation: scanMove 3.2s ease-in-out infinite; }}
         @keyframes scanMove {{
-          0%, 100% {{ transform: translateY(-48px); opacity: 0.25; }}
-          50% {{ transform: translateY(52px); opacity: 0.9; }}
+          0%, 100% {{ transform: translateY(-38px); opacity: 0.25; }}
+          50% {{ transform: translateY(42px); opacity: 0.9; }}
         }}
-        .organ-pulse {{
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: beat 1.25s ease-in-out infinite;
-        }}
-        @keyframes beat {{
-          0%, 100% {{ transform: scale(1); }}
-          50% {{ transform: scale(1.16); }}
-        }}
-        .pod-caption {{
-          font-size: 0.75rem; color: #cbd5e1; letter-spacing: 0.04em;
-          margin-top: -4px; padding-bottom: 10px;
-        }}
-        .spark-stack {{ display: flex; flex-direction: column; gap: 8px; }}
+        .organ-pulse {{ transform-box: fill-box; transform-origin: center; animation: beat 1.25s ease-in-out infinite; }}
+        @keyframes beat {{ 0%, 100% {{ transform: scale(1); }} 50% {{ transform: scale(1.16); }} }}
+        .pod-caption {{ font-size: 0.7rem; color: #cbd5e1; padding-bottom: 6px; }}
+        .spark-stack {{ display: flex; flex-direction: column; gap: 6px; }}
         .spark-card {{
           background: rgba(15, 23, 34, 0.95);
           border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 12px;
-          padding: 9px 11px;
+          border-radius: 10px;
+          padding: 7px 10px;
           display: flex; justify-content: space-between; align-items: center;
         }}
-        .spark-val {{ font-size: 1.15rem; font-weight: 800; color: #f8fafc; margin-top: 2px; }}
+        .spark-val {{ font-size: 1.02rem; font-weight: 800; color: #f8fafc; margin-top: 1px; }}
 
         .chat-bubble {{
           background: rgba(20, 30, 42, 0.92);
           border: 1px solid rgba(148, 163, 184, 0.16);
-          border-radius: 12px;
-          padding: 10px 11px;
-          font-size: 0.76rem;
+          border-radius: 10px;
+          padding: 8px 10px;
+          font-size: 0.72rem;
           color: #cbd5e1;
-          margin-top: 8px;
-          line-height: 1.4;
+          margin-top: 6px;
         }}
         .ai-reply {{
           background: rgba(16, 185, 129, 0.08);
           border: 1px solid rgba(16, 185, 129, 0.28);
-          border-radius: 12px;
-          padding: 11px;
-          font-size: 0.78rem;
+          border-radius: 10px;
+          padding: 9px 10px;
+          font-size: 0.74rem;
           color: #e2e8f0;
-          margin-top: 8px;
-          line-height: 1.45;
+          margin-top: 6px;
+          line-height: 1.38;
         }}
-        .meter {{ height: 6px; border-radius: 999px; background: rgba(148,163,184,0.18); margin-top: 8px; overflow: hidden; }}
+        .meter {{ height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); margin-top: 6px; overflow: hidden; }}
         .meter-fill {{ height: 100%; width: {conf_pct}%; background: linear-gradient(90deg, #10b981, #22d3ee); }}
 
         .bot-grid {{
           display: grid;
-          grid-template-columns: 1.4fr 1.05fr 0.85fr;
-          gap: 12px;
+          grid-template-columns: 1.2fr 1.35fr 0.75fr;
+          gap: 10px;
         }}
         .q-item {{
           display: flex; justify-content: space-between; align-items: center;
-          padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.12);
-          font-size: 0.78rem;
+          padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,0.12);
+          font-size: 0.74rem;
         }}
         .q-item:last-child {{ border-bottom: none; }}
-        .q-name {{ font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 7px; }}
-        .q-dot {{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; }}
-        .q-tag {{ font-size: 0.7rem; color: #94a3b8; margin-left: 14px; }}
-        .q-age {{ font-size: 0.74rem; color: #cbd5e1; font-weight: 700; }}
+        .q-name {{ font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }}
+        .q-dot {{ width: 6px; height: 6px; border-radius: 50%; display: inline-block; }}
+        .q-tag {{ font-size: 0.67rem; color: #94a3b8; margin-left: 12px; }}
+        .q-age {{ font-size: 0.7rem; color: #cbd5e1; font-weight: 700; }}
         .ring-box {{ display: flex; flex-direction: column; align-items: center; justify-content: center; }}
 
         @media (max-width: 1020px) {{
@@ -706,50 +686,46 @@ def render_citycare_deck(
                       <stop offset="100%" stop-color="#0284c7" stop-opacity="0.22"/>
                     </linearGradient>
                   </defs>
-                  <!-- Holographic rings -->
                   <ellipse cx="120" cy="198" rx="76" ry="16" stroke="{glow}" stroke-width="1.8" stroke-opacity="0.85"/>
                   <ellipse cx="120" cy="198" rx="50" ry="10" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="5 4"/>
-                  <!-- Silhouette -->
                   <circle cx="120" cy="36" r="14" stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.12)"/>
                   <path d="M92 64 C92 55 104 52 120 52 C136 52 148 55 148 64 L156 112 L141 115 L136 86 L134 134 L138 190 L124 190 L120 144 L116 190 L102 190 L106 134 L104 86 L99 115 L84 112 Z"
                         stroke="url(#holoBody)" stroke-width="2.2" fill="rgba(34,211,238,0.10)"/>
-                  <!-- Pulsing cardiac core -->
                   <circle class="organ-pulse" cx="125" cy="84" r="7.5" fill="{glow}" fill-opacity="0.85"/>
                   <circle cx="125" cy="84" r="14" stroke="{glow}" stroke-width="1.2" stroke-opacity="0.65"/>
-                  <!-- Scan beam -->
                   <line class="scan-line" x1="56" y1="112" x2="184" y2="112" stroke="#a5f3fc" stroke-width="2"/>
                 </svg>
-                <div class="pod-caption">3D Holographic Body Scan • Telemetry Core</div>
+                <div class="pod-caption">3D Holographic Body Scan</div>
               </div>
 
               <div class="spark-stack">
                 <div class="spark-card">
                   <div>
                     <div class="p-lbl">Heart Rate</div>
-                    <div class="spark-val" style="color:#34d399;">{pulse} <span style="font-size:0.7rem;color:#94a3b8;">bpm</span></div>
+                    <div class="spark-val" style="color:#34d399;">{pulse} <span style="font-size:0.68rem;color:#94a3b8;">bpm</span></div>
                   </div>
-                  <svg width="62" height="24" viewBox="0 0 62 24"><polyline points="0,16 14,14 24,5 33,20 44,10 62,12" fill="none" stroke="#34d399" stroke-width="1.8"/></svg>
+                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,16 14,14 24,5 33,20 44,10 62,12" fill="none" stroke="#34d399" stroke-width="1.8"/></svg>
                 </div>
                 <div class="spark-card">
                   <div>
                     <div class="p-lbl">Blood Pressure</div>
-                    <div class="spark-val" style="color:#38bdf8;">{bp}/80 <span style="font-size:0.7rem;color:#94a3b8;">mmHg</span></div>
+                    <div class="spark-val" style="color:#38bdf8;">{bp}/80 <span style="font-size:0.68rem;color:#94a3b8;">mmHg</span></div>
                   </div>
-                  <svg width="62" height="24" viewBox="0 0 62 24"><polyline points="0,18 16,12 30,15 46,7 62,11" fill="none" stroke="#38bdf8" stroke-width="1.8"/></svg>
+                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,18 16,12 30,15 46,7 62,11" fill="none" stroke="#38bdf8" stroke-width="1.8"/></svg>
                 </div>
                 <div class="spark-card">
                   <div>
                     <div class="p-lbl">Oxygen SpO2</div>
                     <div class="spark-val" style="color:#a78bfa;">{spo2}%</div>
                   </div>
-                  <svg width="62" height="24" viewBox="0 0 62 24"><polyline points="0,12 18,10 34,13 48,8 62,9" fill="none" stroke="#a78bfa" stroke-width="1.8"/></svg>
+                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,12 18,10 34,13 48,8 62,9" fill="none" stroke="#a78bfa" stroke-width="1.8"/></svg>
                 </div>
                 <div class="spark-card">
                   <div>
                     <div class="p-lbl">Resp Rate</div>
-                    <div class="spark-val" style="color:#fbbf24;">{rr} <span style="font-size:0.7rem;color:#94a3b8;">/min</span></div>
+                    <div class="spark-val" style="color:#fbbf24;">{rr} <span style="font-size:0.68rem;color:#94a3b8;">/min</span></div>
                   </div>
-                  <svg width="62" height="24" viewBox="0 0 62 24"><polyline points="0,15 15,17 28,9 43,14 62,10" fill="none" stroke="#fbbf24" stroke-width="1.8"/></svg>
+                  <svg width="56" height="22" viewBox="0 0 62 24"><polyline points="0,15 15,17 28,9 43,14 62,10" fill="none" stroke="#fbbf24" stroke-width="1.8"/></svg>
                 </div>
               </div>
             </div>
@@ -757,9 +733,9 @@ def render_citycare_deck(
 
           <div class="panel">
             <div class="p-lbl">AI Clinical Brief</div>
-            <div class="chat-bubble">Monitor vitals trend &amp; RLS escalation status.</div>
+            <div class="chat-bubble">Monitor vitals trend &amp; RLS status.</div>
             <div class="ai-reply">{safe_advice}</div>
-            <div class="muted" style="margin-top:12px;">Confidence Score: <strong style="color:#34d399;">{conf_pct}%</strong></div>
+            <div class="muted" style="margin-top:8px;">Confidence: <strong style="color:#34d399;">{conf_pct}%</strong></div>
             <div class="meter"><div class="meter-fill"></div></div>
           </div>
         </div>
@@ -767,7 +743,7 @@ def render_citycare_deck(
         <div class="bot-grid">
           <div class="panel">
             <div class="p-lbl">Live Vitals Stream <span class="live-chip">● Synced</span></div>
-            <div class="muted" style="margin-top:8px;">Real-time Plotly risk &amp; snapshot charts appear below with live Supabase rows.</div>
+            <div class="muted" style="margin-top:6px;">Charts &amp; history tabs below stay synced with Supabase.</div>
           </div>
           <div class="panel">
             <div class="p-lbl">Emergency Queue</div>
@@ -775,7 +751,7 @@ def render_citycare_deck(
           </div>
           <div class="panel ring-box">
             <div class="p-lbl" style="width:100%;">Bed Occupancy</div>
-            <svg width="96" height="96" viewBox="0 0 96 96" style="margin-top:4px;">
+            <svg width="82" height="82" viewBox="0 0 96 96" style="margin-top:2px;">
               <circle cx="48" cy="48" r="36" stroke="rgba(148,163,184,0.18)" stroke-width="9" fill="none"/>
               <circle cx="48" cy="48" r="36" stroke="#10b981" stroke-width="9" fill="none"
                       stroke-dasharray="226" stroke-dashoffset="{offset:.1f}"
@@ -789,55 +765,10 @@ def render_citycare_deck(
     </body>
     </html>
     """
-    components.html(html, height=560, scrolling=False)
-
-
-def render_pulse_stage(patient_name, ward_bed, vitals, alert_status="safe", advice_snippet=None):
-    if _external_pulse_stage is not None:
-        _external_pulse_stage(patient_name, ward_bed, vitals, alert_status=alert_status, advice_snippet=advice_snippet)
-        return
-
-    score = vitals.get("score", 0)
-    pulse = vitals.get("pulse", 72)
-    bp = vitals.get("bp", 120)
-    spo2 = vitals.get("spo2", 98)
-    rr = vitals.get("rr", 16)
-    temp = vitals.get("temp", 37.0)
-    advice_html = advice_snippet or "No recent advice recorded. Monitor vitals trend and escalation status."
-
-    st.markdown(
-        f"""
-        <div class="bento-grid">
-            <div class="bento-card">
-                <div class="vital-k">Cloud Telemetry Node</div>
-                <div style="font-weight:800;color:#fff;margin-top:4px;">{patient_name}</div>
-                <div style="font-size:0.78rem;color:#94a3b8;">{ward_bed}</div>
-                <div class="holo-stage" style="margin-top:10px;">
-                    <div style="font-size:1.35rem;font-weight:800;color:#22d3ee;">NEWS2 {score}</div>
-                    <div style="font-size:0.76rem;color:#cbd5e1;margin-top:4px;">Status: {alert_status.upper()}</div>
-                </div>
-            </div>
-            <div class="bento-card">
-                <div class="vital-k">Live Vitals Snapshot</div>
-                <div class="vital-mini-grid">
-                    <div class="vital-tile"><div class="vital-k">Pulse</div><div class="vital-v">{pulse} bpm</div></div>
-                    <div class="vital-tile"><div class="vital-k">BP</div><div class="vital-v">{bp} mmHg</div></div>
-                    <div class="vital-tile"><div class="vital-k">SpO2</div><div class="vital-v">{spo2}%</div></div>
-                    <div class="vital-tile"><div class="vital-k">Resp / Temp</div><div class="vital-v">{rr}/m · {temp}°C</div></div>
-                </div>
-            </div>
-            <div class="bento-card">
-                <div class="vital-k">Latest Guidance</div>
-                <div class="ai-bubble">{advice_html}</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    components.html(html, height=470, scrolling=False)
 
 
 def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_count, latest_vitals=None, advice_text=None):
-    """Bento-style dark command deck using safe HTML markup."""
     v = latest_vitals or {"pulse": 72, "bp": 120, "spo2": 98, "rr": 18, "score": 0}
     occupied_pct = min(100, max(12, patients_count * 14)) if patients_count else 0
     advice_html = advice_text or "No recent advice recorded. Monitor vitals trend and escalation status."
@@ -845,30 +776,25 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
     st.markdown(
         f"""
         <div class="bento-grid">
-            <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
                 <div class="bento-card">
                     <div class="vital-k">Patient Overview <span style="color:#22d3ee;margin-left:6px;">● Live</span></div>
-                    <div style="font-size:2.1rem;font-weight:800;color:#fff;margin-top:4px;">{patients_count}</div>
-                    <div style="font-size:0.8rem;color:#94a3b8;">Active monitored profiles</div>
+                    <div style="font-size:2rem;font-weight:800;color:#fff;margin-top:4px;">{patients_count}</div>
+                    <div style="font-size:0.78rem;color:#94a3b8;">Active monitored profiles</div>
                 </div>
                 <div class="bento-card" style="border-color:rgba(245,158,11,0.35);">
                     <div class="vital-k" style="color:#fbbf24;">Critical / Open Alerts</div>
-                    <div style="font-size:2rem;font-weight:800;color:#fb923c;margin-top:4px;">{open_alerts_count}</div>
-                    <div style="font-size:0.8rem;color:#cbd5e1;">Needs clinical review</div>
+                    <div style="font-size:1.9rem;font-weight:800;color:#fb923c;margin-top:4px;">{open_alerts_count}</div>
+                    <div style="font-size:0.78rem;color:#cbd5e1;">Needs clinical review</div>
                 </div>
             </div>
             <div class="bento-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <div>
                         <div style="font-weight:800;color:#fff;">{title_name}</div>
-                        <div style="font-size:0.78rem;color:#94a3b8;">{subtitle_text}</div>
+                        <div style="font-size:0.76rem;color:#94a3b8;">{subtitle_text}</div>
                     </div>
                     <span class="cl-chip">NEWS2: {v["score"]}</span>
-                </div>
-                <div class="holo-stage">
-                    <div style="font-size:0.76rem;color:#67e8f9;letter-spacing:0.08em;text-transform:uppercase;">
-                        Cloud Telemetry Core Active
-                    </div>
                 </div>
                 <div class="vital-mini-grid">
                     <div class="vital-tile"><div class="vital-k">Pulse / HR</div><div class="vital-v">{v["pulse"]}</div></div>
@@ -880,9 +806,9 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
             <div class="bento-card">
                 <div style="font-weight:800;color:#fff;">Clinical Decision Brief</div>
                 <div class="ai-bubble">{advice_html}</div>
-                <div style="margin-top:16px;">
+                <div style="margin-top:12px;">
                     <div class="vital-k">Ward Occupancy Estimate</div>
-                    <div style="font-size:1.5rem;font-weight:800;color:#22d3ee;margin-top:2px;">{occupied_pct}%</div>
+                    <div style="font-size:1.4rem;font-weight:800;color:#22d3ee;margin-top:2px;">{occupied_pct}%</div>
                 </div>
             </div>
         </div>
@@ -939,24 +865,12 @@ def logout():
 # ---------- NURSE ----------
 def nurse_view(sb, me):
     ward_name = me.get("ward") or "Ward"
-    banner(
-        f"Nurse Station – {ward_name}",
-        "Live Vitals Monitoring, NEWS2 Risk Alerts & WhatsApp Dispatch",
-        chip=ward_name,
-    )
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
         st.info("No patients in your ward.")
         return
 
     open_al = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
-    stat_cards([
-        ("Ward", ward_name, "Active Unit"),
-        ("Patients", len(patients), "Assigned Beds"),
-        ("Open Alerts", len(open_al), "Live Monitor"),
-    ])
-    st.write("")
-
     latest_rows = (
         sb.table("checkups")
         .select("pulse,systolic_bp,spo2,resp_rate,total_score")
@@ -971,7 +885,7 @@ def nurse_view(sb, me):
         .select("message,status,sent_at")
         .in_("status", ["sent", "moved", "unanswered"])
         .order("sent_at", desc=True)
-        .limit(4)
+        .limit(3)
         .execute()
         .data
     )
@@ -997,7 +911,7 @@ def nurse_view(sb, me):
     ]
     render_citycare_deck(
         f"Good Morning, {me['full_name']}",
-        f"Live operations at {ward_name} • Cloud Patient Handling System",
+        f"{ward_name} • {len(patients)} Patients • {len(open_al)} Open Alerts",
         len(patients),
         len(open_al),
         v_dict,
@@ -1013,8 +927,8 @@ def nurse_view(sb, me):
     with r_col2:
         st.markdown(
             f"""
-            <div class="section-card" style="margin-top:24px;padding:10px 14px;">
-                <div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;">Active Bed</div>
+            <div class="section-card" style="margin-top:20px;padding:8px 12px;">
+                <div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;">Active Bed</div>
                 <div style="font-weight:800;color:#22d3ee;">{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}</div>
             </div>
             """,
@@ -1078,7 +992,6 @@ def nurse_view(sb, me):
     with right:
         live_panel(sb, p)
 
-    st.write("")
     telemetry_section(sb, p)
 
 
@@ -1118,7 +1031,7 @@ def live_panel(sb, p):
         .select("*")
         .eq("patient_id", p["id"])
         .order("created_at", desc=True)
-        .limit(5)
+        .limit(3)
         .execute()
         .data
     )
@@ -1133,55 +1046,29 @@ def live_panel(sb, p):
 
 @st.fragment(run_every=10)
 def telemetry_section(sb, p):
-    """Full-width telemetry stage, checkups table & side-by-side graphs."""
-    st.markdown('<div class="section-card"><div class="section-label">Telemetry Stage & History</div>', unsafe_allow_html=True)
-    al = (
-        sb.table("alerts")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("sent_at", desc=True)
-        .limit(1)
-        .execute()
-        .data
-    )
-    adv = (
-        sb.table("advice")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("created_at", desc=True)
-        .limit(1)
-        .execute()
-        .data
-    )
-    df = show_checkups(sb, p["id"], 10)
+    """Compact telemetry: graphs & table in tabs so scrolling stays minimal."""
+    st.markdown('<div class="section-card"><div class="section-label">Telemetry & History</div>', unsafe_allow_html=True)
+    df = show_checkups_compact(sb, p["id"], 8)
     if df is not None and not df.empty:
-        latest = df.iloc[0]
-        alert_state = al[0]["status"] if al else ("unsafe" if bool(latest["is_unsafe"]) else "safe")
-        adv_text = adv[0]["advice_text"] if adv else None
-        render_pulse_stage(
-            p["full_name"],
-            f"{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}",
-            {
-                "pulse": int(latest["Pulse"]),
-                "bp": int(latest["BP"]),
-                "spo2": int(latest["SpO2"]),
-                "rr": int(latest["Breathing"]),
-                "temp": float(latest["Temp"]),
-                "score": int(latest["Score"]),
-            },
-            alert_status=alert_state,
-            advice_snippet=adv_text,
-        )
         fig1, fig2 = build_vitals_figures(df, p["full_name"])
-        g1, g2 = st.columns(2)
-        with g1:
-            st.plotly_chart(fig1, use_container_width=True)
-        with g2:
-            st.plotly_chart(fig2, use_container_width=True)
+        t_charts, t_table = st.tabs(["Charts (Trend + Snapshot)", "Checkup Table"])
+        with t_charts:
+            g1, g2 = st.columns(2)
+            with g1:
+                st.plotly_chart(fig1, use_container_width=True)
+            with g2:
+                st.plotly_chart(fig2, use_container_width=True)
+        with t_table:
+            st.dataframe(
+                df[["Time", "Breathing", "SpO2", "BP", "Pulse", "Temp", "Score", "Status"]],
+                hide_index=True,
+                use_container_width=True,
+                height=220,
+            )
     st.markdown("</div>", unsafe_allow_html=True)
 
 
-def show_checkups(sb, patient_id, n=15):
+def show_checkups_compact(sb, patient_id, n=8):
     rows = (
         sb.table("checkups")
         .select("*")
@@ -1207,6 +1094,13 @@ def show_checkups(sb, patient_id, n=15):
         }
     )
     df["Status"] = df["is_unsafe"].map({True: "UNSAFE", False: "safe"})
+    return df
+
+
+def show_checkups(sb, patient_id, n=15):
+    df = show_checkups_compact(sb, patient_id, n)
+    if df is None:
+        return None
     st.dataframe(
         df[["Time", "Breathing", "SpO2", "BP", "Pulse", "Temp", "Score", "Status"]],
         hide_index=True,
