@@ -812,60 +812,26 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
 
 
 # ---------- login ----------
-def get_bg_image():
-    base_dir = Path(__file__).resolve().parent
-    candidates = [
-        ("login_bg.jpg", "image/jpeg"),
-        ("login_bg.jpeg", "image/jpeg"),
-        ("login_bg.png", "image/png"),
-        ("login_bg.webp", "image/webp"),
-        ("assets/login_bg.jpg", "image/jpeg"),
-        ("assets/login_bg.png", "image/png"),
-    ]
-    for rel, mime in candidates:
-        p = base_dir / rel
-        if p.exists():
-            return base64.b64encode(p.read_bytes()).decode(), mime
-
-    for ext, mime in [
-        ("*.jpg", "image/jpeg"),
-        ("*.jpeg", "image/jpeg"),
-        ("*.png", "image/png"),
-        ("*.webp", "image/webp"),
-    ]:
-        matches = sorted(base_dir.glob(ext))
-        if matches:
-            return base64.b64encode(matches[0].read_bytes()).decode(), mime
-
-    return None, None
-
-
 def login_screen():
     bg_b64, mime = get_bg_image()
-    if bg_b64:
-        bg_css = (
-            f'background: linear-gradient(180deg, rgba(3, 12, 24, 0.34) 0%, rgba(3, 12, 24, 0.58) 100%), '
-            f'url("data:{mime};base64,{bg_b64}") center center / cover no-repeat fixed !important;'
-        )
-    else:
-        bg_css = (
-            "background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22), rgba(3, 12, 24, 0.96) 70%) !important;"
-        )
 
+    # Sidebar aur top header login page par hide
     st.markdown(
-        f"""
+        """
         <style>
-            [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {{
+            [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
                 display: none !important;
-            }}
-            header[data-testid="stHeader"] {{
+            }
+            header[data-testid="stHeader"] {
                 background: transparent !important;
                 border-bottom: none !important;
-            }}
-            .stApp {{
-                {bg_css}
-            }}
-            .block-container {{
+            }
+            [data-testid="stAppViewContainer"], .stApp {
+                background: transparent !important;
+            }
+            .block-container {
+                position: relative;
+                z-index: 2;
                 padding-top: 2.2rem !important;
                 padding-bottom: 1.5rem !important;
                 max-width: 100% !important;
@@ -873,50 +839,67 @@ def login_screen():
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-            }}
-            .login-top-badge {{
+            }
+            .login-bg-layer {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                background-position: center center;
+                background-size: cover;
+                background-repeat: no-repeat;
+            }
+            .login-bg-scrim {
+                position: fixed;
+                inset: 0;
+                z-index: 1;
+                pointer-events: none;
+                background: linear-gradient(180deg, rgba(3, 12, 24, 0.35) 0%, rgba(3, 12, 24, 0.65) 100%);
+            }
+            .login-top-badge {
                 text-align: center;
                 margin-bottom: 14px;
-            }}
-            .login-top-badge span {{
+            }
+            .login-top-badge span {
                 display: inline-block;
-                background: rgba(4, 18, 34, 0.78);
+                background: rgba(4, 18, 34, 0.82);
                 backdrop-filter: blur(10px);
-                border: 1px solid rgba(34, 211, 238, 0.45);
+                border: 1px solid rgba(34, 211, 238, 0.5);
                 color: #e0f2fe;
                 padding: 8px 18px;
                 border-radius: 999px;
                 font-size: 0.92rem;
                 font-weight: 800;
-                letter-spacing: 0.02em;
-                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            }}
-            div[data-testid="stForm"] {{
-                background: rgba(5, 17, 33, 0.78) !important;
+            }
+            div[data-testid="stForm"] {
+                background: rgba(5, 17, 33, 0.82) !important;
                 backdrop-filter: blur(14px) !important;
-                -webkit-backdrop-filter: blur(14px) !important;
-                border: 1px solid rgba(56, 189, 248, 0.48) !important;
+                border: 1px solid rgba(56, 189, 248, 0.5) !important;
                 border-radius: 18px !important;
                 padding: 22px 24px !important;
                 box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65) !important;
-            }}
-            div[data-testid="stForm"] label {{
-                color: #e2e8f0 !important;
-                font-weight: 700 !important;
-            }}
+            }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
+    if bg_b64:
+        st.markdown(
+            f'<div class="login-bg-layer" style="background-image: url(\'data:{mime};base64,{bg_b64}\');"></div>'
+            '<div class="login-bg-scrim"></div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            '<div class="login-bg-layer" style="background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22), #030c18 70%);"></div>',
+            unsafe_allow_html=True,
+        )
+
     _, c, _ = st.columns([1.35, 1.05, 1.35])
     with c:
         st.markdown(
-            """
-            <div class="login-top-badge">
-                <span>CareLink Clinical OS • Zero-Trust Login</span>
-            </div>
-            """,
+            '<div class="login-top-badge"><span>CareLink Clinical OS • Zero-Trust Login</span></div>',
             unsafe_allow_html=True,
         )
         with st.form("login"):
@@ -936,257 +919,6 @@ def login_screen():
                 st.rerun()
             except Exception as e:
                 st.error(f"Wrong email or password. ({e})")
-
-
-def logout():
-    for k in ["sb", "profile", "last_logged"]:
-        st.session_state.pop(k, None)
-    st.rerun()
-
-
-# ---------- NURSE ----------
-def nurse_view(sb, me):
-    ward_name = me.get("ward") or "Ward"
-    patients = sb.table("patients").select("*").order("bed_no").execute().data
-    if not patients:
-        st.info("No patients in your ward.")
-        return
-
-    open_al = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
-    latest_rows = (
-        sb.table("checkups")
-        .select("pulse,systolic_bp,spo2,resp_rate,total_score")
-        .order("created_at", desc=True)
-        .limit(1)
-        .execute()
-        .data
-    )
-    latest_adv = sb.table("advice").select("advice_text").order("created_at", desc=True).limit(1).execute().data
-    q_rows = (
-        sb.table("alerts")
-        .select("message,status,sent_at")
-        .in_("status", ["sent", "moved", "unanswered"])
-        .order("sent_at", desc=True)
-        .limit(3)
-        .execute()
-        .data
-    )
-    v_dict = (
-        {
-            "pulse": latest_rows[0]["pulse"],
-            "bp": latest_rows[0]["systolic_bp"],
-            "spo2": latest_rows[0]["spo2"],
-            "rr": latest_rows[0]["resp_rate"],
-            "score": latest_rows[0]["total_score"],
-        }
-        if latest_rows
-        else {"pulse": 72, "bp": 120, "spo2": 98, "rr": 18, "score": 0}
-    )
-    queue_items = [
-        {
-            "label": r.get("message", "Alert")[:34],
-            "tag": f"Status: {r.get('status', 'open')}",
-            "age": fmt_time(r["sent_at"]) if r.get("sent_at") else "Live",
-            "urgent": r.get("status") == "unanswered",
-        }
-        for r in q_rows
-    ]
-    render_citycare_deck(
-        f"Good Morning, {me['full_name']}",
-        f"{ward_name} • {len(patients)} Patients • {len(open_al)} Open Alerts",
-        len(patients),
-        len(open_al),
-        v_dict,
-        queue_items,
-        latest_adv[0]["advice_text"] if latest_adv else None,
-        occupancy_pct=min(100, len(patients) * 10),
-    )
-
-    r_col1, r_col2 = st.columns([2.2, 1])
-    with r_col1:
-        labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
-        p = labels[st.selectbox("Select patient from roster", list(labels))]
-    with r_col2:
-        st.markdown(
-            f"""
-            <div class="section-card" style="margin-top:20px;padding:8px 12px;">
-                <div style="font-size:0.7rem;color:#94a3b8;text-transform:uppercase;">Active Bed</div>
-                <div style="font-weight:800;color:#22d3ee;">{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    log_open(p["id"])
-
-    left, right = st.columns([1, 1.35])
-    with left:
-        st.markdown('<div class="section-card"><div class="section-label">Enter Checkup Result</div>', unsafe_allow_html=True)
-        with st.form("checkup", clear_on_submit=True):
-            rr = st.number_input("Breathing rate (per min)", 0, 80, 16)
-            spo2 = st.number_input("Oxygen SpO2 (%)", 50, 100, 98)
-            bp = st.number_input("Systolic BP (mmHg)", 40, 300, 120)
-            pulse = st.number_input("Pulse (per min)", 20, 250, 72)
-            temp = st.number_input("Temperature (°C)", 30.0, 45.0, 37.0, step=0.1)
-            submit_checkup = st.form_submit_button("Save checkup", use_container_width=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        if submit_checkup:
-            vals = dict(
-                resp_rate=int(rr),
-                spo2=int(spo2),
-                systolic_bp=int(bp),
-                pulse=int(pulse),
-                temp=float(temp),
-            )
-            r = news2.check(vals)
-            try:
-                saved = (
-                    sb.table("checkups")
-                    .insert({
-                        **vals,
-                        "patient_id": p["id"],
-                        "nurse_id": me["id"],
-                        "total_score": r.total,
-                        "max_single": r.max_single,
-                        "is_unsafe": r.unsafe,
-                    })
-                    .execute()
-                    .data[0]
-                )
-            except Exception:
-                st.error("Not allowed to save this checkup.")
-                return
-            if r.unsafe:
-                create_alert(svc(), p, saved["id"], r)
-                st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}")
-                wa_msg = (
-                    f"🚨 NEWS2 ALERT ({p.get('ward')} Bed {p.get('bed_no')})\n"
-                    f"Patient: {p.get('full_name')}\n"
-                    f"Score: {r.total} (Max single: {r.max_single})\n"
-                    f"Summary: {r.summary}"
-                )
-                wa_url, doc_name = build_whatsapp_link(p, wa_msg)
-                if wa_url:
-                    st.link_button(f"📲 Send WhatsApp Alert to {doc_name}", wa_url)
-            else:
-                st.success(f"Saved. Safe (score {r.total}). No alert.")
-
-    with right:
-        live_panel(sb, p)
-
-    telemetry_section(sb, p)
-
-
-@st.fragment(run_every=10)
-def live_panel(sb, p):
-    st.markdown('<div class="section-card"><div class="section-label">Live Alert & Escalation Status</div>', unsafe_allow_html=True)
-    al = (
-        sb.table("alerts")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("sent_at", desc=True)
-        .limit(1)
-        .execute()
-        .data
-    )
-    if al:
-        a = al[0]
-        if a["status"] == "unanswered":
-            st.error("🔴 NO DOCTOR HAS REPLIED. Follow the normal emergency procedure of the hospital.")
-        elif a["status"] in ("sent", "moved"):
-            st.warning(f"⏳ Alert waiting for doctor: {a['message']}")
-        else:
-            st.success("Doctor has seen the alert.")
-
-        if a["status"] in ("sent", "moved", "unanswered"):
-            wa_url, doc_name = build_whatsapp_link(p, f"🚨 PATIENT ALERT: {a['message']}")
-            if wa_url:
-                st.link_button(f"📲 Open WhatsApp Alert ({doc_name})", wa_url)
-    else:
-        st.caption("No active alerts for this patient.")
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    st.markdown('<div class="section-card"><div class="section-label">Doctor’s Advice</div>', unsafe_allow_html=True)
-    adv = (
-        sb.table("advice")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("created_at", desc=True)
-        .limit(3)
-        .execute()
-        .data
-    )
-    names = staff_names(sb)
-    if adv:
-        for x in adv:
-            st.info(f"**{names.get(x['doctor_id'], 'Doctor')}** ({fmt_time(x['created_at'])}): {x['advice_text']}")
-    else:
-        st.caption("No advice yet.")
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-@st.fragment(run_every=10)
-def telemetry_section(sb, p):
-    st.markdown('<div class="section-card"><div class="section-label">Telemetry & History</div>', unsafe_allow_html=True)
-    df = show_checkups_compact(sb, p["id"], 8)
-    if df is not None and not df.empty:
-        fig1, fig2 = build_vitals_figures(df, p["full_name"])
-        t_charts, t_table = st.tabs(["Charts (Trend + Snapshot)", "Checkup Table"])
-        with t_charts:
-            g1, g2 = st.columns(2)
-            with g1:
-                st.plotly_chart(fig1, use_container_width=True)
-            with g2:
-                st.plotly_chart(fig2, use_container_width=True)
-        with t_table:
-            st.dataframe(
-                df[["Time", "Breathing", "SpO2", "BP", "Pulse", "Temp", "Score", "Status"]],
-                hide_index=True,
-                use_container_width=True,
-                height=220,
-            )
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
-def show_checkups_compact(sb, patient_id, n=8):
-    rows = (
-        sb.table("checkups")
-        .select("*")
-        .eq("patient_id", patient_id)
-        .order("created_at", desc=True)
-        .limit(n)
-        .execute()
-        .data
-    )
-    if not rows:
-        st.caption("No checkups yet.")
-        return None
-    df = pd.DataFrame(rows)
-    df["Time"] = df["created_at"].apply(fmt_time)
-    df = df.rename(
-        columns={
-            "resp_rate": "Breathing",
-            "spo2": "SpO2",
-            "systolic_bp": "BP",
-            "pulse": "Pulse",
-            "temp": "Temp",
-            "total_score": "Score",
-        }
-    )
-    df["Status"] = df["is_unsafe"].map({True: "UNSAFE", False: "safe"})
-    return df
-
-
-def show_checkups(sb, patient_id, n=15):
-    df = show_checkups_compact(sb, patient_id, n)
-    if df is None:
-        return None
-    st.dataframe(
-        df[["Time", "Breathing", "SpO2", "BP", "Pulse", "Temp", "Score", "Status"]],
-        hide_index=True,
-        use_container_width=True,
-    )
-    return df
 
 
 # ---------- DOCTOR ----------
