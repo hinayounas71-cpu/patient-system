@@ -812,34 +812,6 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
 
 
 # ---------- login ----------
-def get_bg_image():
-    base_dir = Path(__file__).resolve().parent
-    candidates = [
-        ("login_bg.jpg", "image/jpeg"),
-        ("login_bg.jpeg", "image/jpeg"),
-        ("login_bg.png", "image/png"),
-        ("login_bg.webp", "image/webp"),
-        ("assets/login_bg.jpg", "image/jpeg"),
-        ("assets/login_bg.png", "image/png"),
-    ]
-    for rel, mime in candidates:
-        p = base_dir / rel
-        if p.exists():
-            return base64.b64encode(p.read_bytes()).decode(), mime
-
-    for ext, mime in [
-        ("*.jpg", "image/jpeg"),
-        ("*.jpeg", "image/jpeg"),
-        ("*.png", "image/png"),
-        ("*.webp", "image/webp"),
-    ]:
-        matches = sorted(base_dir.glob(ext))
-        if matches:
-            return base64.b64encode(matches[0].read_bytes()).decode(), mime
-
-    return None, None
-
-
 def login_screen():
     bg_b64, mime = get_bg_image()
 
@@ -853,12 +825,12 @@ def login_screen():
                 background: transparent !important;
                 border-bottom: none !important;
             }
-            [data-testid="stAppViewContainer"], .stApp {
+            [data-testid="stAppViewContainer"], .stApp, .main {
                 background: transparent !important;
             }
             .block-container {
                 position: relative;
-                z-index: 2;
+                z-index: 5;
                 padding-top: 2.2rem !important;
                 padding-bottom: 1.5rem !important;
                 max-width: 100% !important;
@@ -867,19 +839,21 @@ def login_screen():
                 flex-direction: column;
                 justify-content: center;
             }
-            .login-bg-layer {
+            .login-bg-img {
                 position: fixed;
                 inset: 0;
-                z-index: 0;
+                width: 100vw;
+                height: 100vh;
+                object-fit: cover;
+                z-index: 1;
                 pointer-events: none;
-                background-position: center center;
-                background-size: cover;
-                background-repeat: no-repeat;
             }
             .login-bg-scrim {
                 position: fixed;
                 inset: 0;
-                z-index: 1;
+                width: 100vw;
+                height: 100vh;
+                z-index: 2;
                 pointer-events: none;
                 background: linear-gradient(180deg, rgba(3, 12, 24, 0.35) 0%, rgba(3, 12, 24, 0.65) 100%);
             }
@@ -889,8 +863,7 @@ def login_screen():
             }
             .login-top-badge span {
                 display: inline-block;
-                background: rgba(4, 18, 34, 0.82);
-                backdrop-filter: blur(10px);
+                background: rgba(4, 18, 34, 0.85);
                 border: 1px solid rgba(34, 211, 238, 0.5);
                 color: #e0f2fe;
                 padding: 8px 18px;
@@ -899,16 +872,11 @@ def login_screen():
                 font-weight: 800;
             }
             div[data-testid="stForm"] {
-                background: rgba(5, 17, 33, 0.82) !important;
+                background: rgba(5, 17, 33, 0.84) !important;
                 backdrop-filter: blur(14px) !important;
                 border: 1px solid rgba(56, 189, 248, 0.5) !important;
                 border-radius: 18px !important;
                 padding: 22px 24px !important;
-                box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65) !important;
-            }
-            div[data-testid="stForm"] label {
-                color: #e2e8f0 !important;
-                font-weight: 700 !important;
             }
         </style>
         """,
@@ -917,18 +885,14 @@ def login_screen():
 
     if bg_b64:
         st.markdown(
-            f'<div class="login-bg-layer" style="background-image: url(\'data:{mime};base64,{bg_b64}\');"></div>'
+            f'<img class="login-bg-img" src="data:{mime};base64,{bg_b64}" alt="bg" />'
             '<div class="login-bg-scrim"></div>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            '<div class="login-bg-layer" style="background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.22), #030c18 70%);"></div>',
             unsafe_allow_html=True,
         )
 
     _, c, _ = st.columns([1.35, 1.05, 1.35])
     with c:
+        st.caption(f"BG loaded: {bool(bg_b64)} ({mime or 'none'})")
         st.markdown(
             '<div class="login-top-badge"><span>CareLink Clinical OS • Zero-Trust Login</span></div>',
             unsafe_allow_html=True,
@@ -951,11 +915,6 @@ def login_screen():
             except Exception as e:
                 st.error(f"Wrong email or password. ({e})")
 
-
-def logout():
-    for k in ["sb", "profile", "last_logged"]:
-        st.session_state.pop(k, None)
-    st.rerun()
 
 
 # ---------- NURSE ----------
