@@ -811,9 +811,38 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
     )
 
 
+def get_bg_image():
+    base_dir = Path(__file__).resolve().parent
+    candidates = [
+        ("login_bg.jpg", "image/jpeg"),
+        ("login_bg.jpeg", "image/jpeg"),
+        ("login_bg.png", "image/png"),
+        ("login_bg.webp", "image/webp"),
+        ("assets/login_bg.jpg", "image/jpeg"),
+        ("assets/login_bg.png", "image/png"),
+    ]
+    for rel, mime in candidates:
+        p = base_dir / rel
+        if p.exists():
+            return base64.b64encode(p.read_bytes()).decode(), mime
+
+    for ext, mime in [
+        ("*.jpg", "image/jpeg"),
+        ("*.jpeg", "image/jpeg"),
+        ("*.png", "image/png"),
+        ("*.webp", "image/webp"),
+    ]:
+        matches = sorted(base_dir.glob(ext))
+        if matches:
+            return base64.b64encode(matches[0].read_bytes()).decode(), mime
+
+    return None, None
+
+
 # ---------- login ----------
 def login_screen():
-    bg_b64, mime = get_bg_image()
+    _get_bg = globals().get("get_bg_image")
+    bg_b64, mime = _get_bg() if callable(_get_bg) else (None, None
 
     st.markdown(
         """
@@ -915,6 +944,11 @@ def login_screen():
             except Exception as e:
                 st.error(f"Wrong email or password. ({e})")
 
+
+def logout():
+    for k in ["sb", "profile", "last_logged"]:
+        st.session_state.pop(k, None)
+    st.rerun()
 
 
 # ---------- NURSE ----------
