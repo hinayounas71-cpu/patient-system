@@ -841,8 +841,7 @@ def get_bg_image():
 
 # ---------- login ----------
 def login_screen():
-    _get_bg = globals().get("get_bg_image")
-    bg_b64, mime = _get_bg() if callable(_get_bg) else (None, None
+    bg_b64, mime = get_bg_image()
 
     st.markdown(
         """
