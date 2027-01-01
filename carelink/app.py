@@ -14,7 +14,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------- market-ready clinical SaaS styling ----------
+# ---------- dark command-center SaaS styling ----------
 st.markdown(
     """
     <style>
@@ -24,77 +24,78 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .stApp {
-            background: radial-gradient(circle at top right, #e6f4f1 0%, #f4f7fb 45%, #eef2f7 100%);
-            color: #0f172a;
+            background: radial-gradient(circle at 12% 8%, #0d2430 0%, #070b14 48%, #05080f 100%);
+            color: #f1f5f9;
         }
         .block-container {
-            padding-top: 1.35rem;
+            padding-top: 1.25rem;
             padding-bottom: 2.5rem;
-            max-width: 1400px;
+            max-width: 1420px;
         }
         [data-testid="stSidebar"] {
-            background: #ffffff;
-            border-right: 1px solid #e2e8f0;
+            background: #0a101d;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
         }
         [data-testid="stSidebar"] > div:first-child {
-            padding-top: 1.25rem;
+            padding-top: 1.2rem;
         }
 
-        /* Top SaaS Header */
+        /* Top Command Header */
         .cl-header {
-            background: linear-gradient(125deg, #0b3c5d 0%, #0f4c5c 58%, #136f63 100%);
-            color: #ffffff;
-            border-radius: 18px;
+            background: linear-gradient(120deg, #0b192c 0%, #0e2a36 55%, #0b3b36 100%);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #f8fafc;
+            border-radius: 16px;
             padding: 20px 26px;
             margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            box-shadow: 0 12px 28px rgba(11, 60, 93, 0.14);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
         }
         .cl-title {
             font-size: 1.45rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            line-height: 1.2;
+            color: #ffffff;
         }
         .cl-sub {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.86);
+            font-size: 0.88rem;
+            color: #94a3b8;
             margin-top: 4px;
         }
         .cl-chip {
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            color: #ffffff;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #34d399;
             padding: 7px 14px;
             border-radius: 999px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             white-space: nowrap;
         }
 
         /* KPI Cards */
         .stat-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-top: 4px solid #0f4c5c;
-            border-radius: 16px;
+            background: #0e1626;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-top: 3px solid #10b981;
+            border-radius: 14px;
             padding: 16px 18px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
         }
         .stat-title {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            color: #64748b;
+            color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.08em;
         }
         .stat-num {
-            font-size: 1.65rem;
+            font-size: 1.7rem;
             font-weight: 800;
-            color: #0f172a;
+            color: #f8fafc;
             margin-top: 4px;
             font-variant-numeric: tabular-nums;
         }
@@ -105,88 +106,88 @@ st.markdown(
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            background: #e6f4f1;
-            color: #0f4c5c;
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
         }
 
         /* Section Cards & Sidebar Brand */
         .section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            background: #0e1626;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
             padding: 16px 18px;
             margin-bottom: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
         }
         .section-label {
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             font-weight: 800;
-            color: #0f172a;
+            color: #f8fafc;
             margin-bottom: 8px;
         }
         .carelink-brand {
-            background: #f0f9f7;
-            border: 1px solid #cce7e2;
-            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            border-radius: 12px;
             padding: 12px 14px;
             margin-bottom: 14px;
         }
         .carelink-mark {
             display: inline-block;
-            background: #0f4c5c;
-            color: #ffffff;
-            font-weight: 800;
-            border-radius: 8px;
+            background: #10b981;
+            color: #052e23;
+            font-weight: 900;
+            border-radius: 7px;
             padding: 2px 8px;
             margin-right: 8px;
         }
         .carelink-name {
             font-weight: 800;
             font-size: 1.05rem;
-            color: #0f4c5c;
+            color: #f8fafc;
         }
         .carelink-tag {
             font-size: 0.78rem;
-            color: #475569;
+            color: #94a3b8;
             margin-top: 4px;
         }
 
         div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            background-color: #0e1626;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
             padding: 12px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
         }
 
         /* Buttons & Tabs */
         .stButton > button, .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            border-radius: 11px !important;
+            border-radius: 10px !important;
             font-weight: 700 !important;
-            border: 1px solid #cbd5e1 !important;
-            transition: all 0.15s ease !important;
+            border: 1px solid rgba(148, 163, 184, 0.28) !important;
+            background: #131f35 !important;
+            color: #f8fafc !important;
         }
         .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            background: #0f4c5c !important;
-            color: #ffffff !important;
-            border-color: #0f4c5c !important;
+            background: #10b981 !important;
+            color: #042018 !important;
+            border-color: #10b981 !important;
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
             margin-bottom: 10px;
         }
         .stTabs [data-baseweb="tab"] {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 11px;
+            background: #0e1626;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
             padding: 8px 18px;
             font-weight: 700;
-            color: #334155;
+            color: #cbd5e1;
         }
         .stTabs [aria-selected="true"] {
-            background: #0f4c5c !important;
-            color: #ffffff !important;
-            border-color: #0f4c5c !important;
+            background: #10b981 !important;
+            color: #042018 !important;
+            border-color: #10b981 !important;
         }
     </style>
     """,
@@ -317,19 +318,20 @@ def render_vitals_graphs(df, patient_name):
             y=ordered["Score"],
             mode="lines+markers",
             name="NEWS2 Score",
-            line=dict(color="#0f4c5c", width=3),
-            marker=dict(size=8, color="#ea580c"),
+            line=dict(color="#10b981", width=3),
+            marker=dict(size=8, color="#f97316"),
             fill="tozeroy",
-            fillcolor="rgba(15, 76, 92, 0.12)",
+            fillcolor="rgba(16, 185, 129, 0.16)",
         )
     )
-    fig1.add_hline(y=5, line_dash="dash", line_color="#dc2626", annotation_text="Unsafe Threshold (5)")
+    fig1.add_hline(y=5, line_dash="dash", line_color="#ef4444", annotation_text="Unsafe Threshold (5)")
     fig1.update_layout(
         title=f"NEWS2 Risk Trend – {patient_name}",
         height=275,
         margin=dict(l=20, r=20, t=44, b=20),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#f8fafc",
+        paper_bgcolor="#0e1626",
+        plot_bgcolor="#09101d",
+        font=dict(color="#e2e8f0"),
     )
     st.plotly_chart(fig1, use_container_width=True)
 
@@ -339,7 +341,7 @@ def render_vitals_graphs(df, patient_name):
         go.Bar(
             x=["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"],
             y=[latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]],
-            marker_color=["#0f4c5c", "#0d9488", "#2563eb", "#d97706", "#dc2626"],
+            marker_color=["#10b981", "#06b6d4", "#3b82f6", "#f59e0b", "#ef4444"],
             name="Latest Reading",
         )
     )
@@ -347,8 +349,9 @@ def render_vitals_graphs(df, patient_name):
         title="Latest Vitals Snapshot",
         height=265,
         margin=dict(l=20, r=20, t=44, b=20),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#f8fafc",
+        paper_bgcolor="#0e1626",
+        plot_bgcolor="#09101d",
+        font=dict(color="#e2e8f0"),
     )
     st.plotly_chart(fig2, use_container_width=True)
 
@@ -366,7 +369,7 @@ def login_screen():
             """
             <div class="section-card">
                 <div class="section-label">Sign In to Workspace</div>
-                <div style="font-size:0.86rem;color:#64748b;">
+                <div style="font-size:0.86rem;color:#94a3b8;">
                     Role-scoped access for Nurses, Doctors, Administrators, and Patients.
                 </div>
             </div>
@@ -954,3 +957,4 @@ else:
                 st.write(f"**[{status}]** {label} -> Computed Score: `{total}`")
             if all_passed:
                 st.success("All 4 Clinical & Escalation Unit Tests PASSED (100% Accuracy).")
+
