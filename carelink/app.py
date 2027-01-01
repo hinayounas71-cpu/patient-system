@@ -7,194 +7,62 @@ from db import anon_client, service_client
 import news2
 from alerts import create_alert, escalate_pending
 
-st.set_page_config(
-    page_title="CareLink OS — Patient Handling System",
-    page_icon="🏥",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="CareLink Clinical OS", page_icon="🏥", layout="wide", initial_sidebar_state="expanded")
 
-# ---------- market-ready clinical SaaS styling ----------
+# ---------- CareLink Clinical OS: visual design system ----------
 st.markdown(
     """
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-        html, body, [class*="css"] {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-        .stApp {
-            background: radial-gradient(circle at top right, #e6f4f1 0%, #f4f7fb 45%, #eef2f7 100%);
-            color: #0f172a;
-        }
-        .block-container {
-            padding-top: 1.35rem;
-            padding-bottom: 2.5rem;
-            max-width: 1400px;
-        }
-        [data-testid="stSidebar"] {
-            background: #ffffff;
-            border-right: 1px solid #e2e8f0;
-        }
-        [data-testid="stSidebar"] > div:first-child {
-            padding-top: 1.25rem;
-        }
-
-        /* Top SaaS Header */
-        .cl-header {
-            background: linear-gradient(125deg, #0b3c5d 0%, #0f4c5c 58%, #136f63 100%);
-            color: #ffffff;
-            border-radius: 18px;
-            padding: 20px 26px;
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            box-shadow: 0 12px 28px rgba(11, 60, 93, 0.14);
-        }
-        .cl-title {
-            font-size: 1.45rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-        }
-        .cl-sub {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.86);
-            margin-top: 4px;
-        }
-        .cl-chip {
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            color: #ffffff;
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        /* KPI Cards */
-        .stat-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-top: 4px solid #0f4c5c;
-            border-radius: 16px;
-            padding: 16px 18px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        }
-        .stat-title {
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .stat-num {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-top: 4px;
-            font-variant-numeric: tabular-nums;
-        }
-        .stat-tag {
-            display: inline-block;
-            margin-top: 6px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            background: #e6f4f1;
-            color: #0f4c5c;
-        }
-
-        /* Section Cards & Forms */
-        .section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        }
-        .section-label {
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 8px;
-        }
-        .sidebar-brand {
-            background: #f0f9f7;
-            border: 1px solid #cce7e2;
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-        }
-        .sidebar-role {
-            display: inline-block;
-            margin-top: 6px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            background: #0f4c5c;
-            color: #ffffff;
-            text-transform: uppercase;
-        }
-
-        div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 12px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        }
-
-        /* Buttons & Tabs */
-        .stButton > button, .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            border-radius: 11px !important;
-            font-weight: 700 !important;
-            border: 1px solid #cbd5e1 !important;
-            transition: all 0.15s ease !important;
-        }
-        .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            background: #0f4c5c !important;
-            color: #ffffff !important;
-            border-color: #0f4c5c !important;
-        }
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .stTabs [data-baseweb="tab"] {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 11px;
-            padding: 8px 18px;
-            font-weight: 700;
-            color: #334155;
-        }
-        .stTabs [aria-selected="true"] {
-            background: #0f4c5c !important;
-            color: #ffffff !important;
-            border-color: #0f4c5c !important;
-        }
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+    :root{--ink:#142b3b;--teal:#0e8b83;--teal-dark:#08766f;--line:#e4edf0}
+    html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
+    .stApp{background:radial-gradient(circle at 85% 0%,#e8f5f3 0,transparent 28%),linear-gradient(180deg,#f6f9fa,#f1f6f7);color:var(--ink)}
+    [data-testid="stHeader"]{background:rgba(246,249,250,.88)}
+    [data-testid="stSidebar"]{background:#102b3f;border-right:1px solid #1d4054}
+    [data-testid="stSidebar"] *{color:#eaf4f6}
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p{color:#b8cbd3}
+    [data-testid="stSidebar"] .stButton button{background:#1a4054;color:#fff;border:1px solid #31566a}
+    [data-testid="stSidebar"] .stButton button:hover{background:#24536a;border-color:#4a8792;color:#fff}
+    .block-container{padding-top:2rem;padding-bottom:3rem;max-width:1500px}
+    h1,h2,h3,h4{color:var(--ink);font-family:'Manrope',sans-serif;letter-spacing:-.025em}
+    h3{font-weight:800}
+    .top-banner{position:relative;overflow:hidden;background:linear-gradient(115deg,#102b3f 0%,#17475a 65%,#0e817b 130%);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:25px 29px;margin:2px 0 23px;box-shadow:0 12px 30px rgba(16,43,63,.12)}
+    .top-banner:after{content:"";position:absolute;width:190px;height:190px;right:-50px;top:-90px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
+    .banner-kicker{color:#8fe0d4;font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+    .banner-title{color:#fff;font-family:'Manrope',sans-serif;font-size:1.65rem;line-height:1.25;font-weight:800}
+    .banner-subtitle{color:#c6dce2;font-size:.9rem;margin-top:7px}
+    .stat-box{min-height:118px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:0 5px 18px rgba(24,55,70,.045);border-top:3px solid #1a9b91}
+    .stat-title{font-size:.7rem;font-weight:800;color:#748896;text-transform:uppercase;letter-spacing:.09em}
+    .stat-num{font-family:'Manrope',sans-serif;font-size:1.65rem;font-weight:800;color:#142f42;margin-top:7px;line-height:1.2}
+    .stat-tag{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:7px;font-size:.69rem;font-weight:700;background:#e9f6f4;color:#08766f}
+    div[data-testid="stForm"],div[data-testid="stDataFrame"],div[data-testid="stPlotlyChart"]{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 5px 18px rgba(24,55,70,.035)}
+    div[data-testid="stForm"]{padding:20px}
+    div[data-testid="stTabs"] button{font-weight:700}
+    div[data-testid="stTabs"] button[aria-selected="true"]{color:var(--teal-dark)}
+    .stButton button,.stFormSubmitButton button,.stLinkButton a{border-radius:10px!important;font-weight:700!important;min-height:42px;transition:all .18s ease}
+    .stButton button[kind="primary"],.stFormSubmitButton button{background:var(--teal);border:1px solid var(--teal);color:#fff}
+    .stButton button[kind="primary"]:hover,.stFormSubmitButton button:hover{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff}
+    div[data-baseweb="input"]>div,div[data-baseweb="select"]>div,div[data-baseweb="textarea"]>div{border-radius:9px;border-color:#d8e4e8;background:#fff}
+    [data-testid="stMetric"]{background:#fff;border:1px solid var(--line);padding:14px;border-radius:13px}
+    [data-testid="stAlert"]{border-radius:12px}
+    .carelink-brand{padding:9px 4px 22px;border-bottom:1px solid #315064;margin-bottom:20px}
+    .carelink-mark{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:12px;background:#0e8b83;color:#fff;font-size:20px;font-weight:800;margin-right:10px}
+    .carelink-name{color:#fff;font-family:'Manrope',sans-serif;font-weight:800;font-size:1.15rem;vertical-align:middle}
+    .carelink-tag{color:#91b0bd;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;margin:8px 0 0 49px}
+    @media(max-width:700px){.block-container{padding:1rem 1rem 2rem}.top-banner{padding:20px}.banner-title{font-size:1.3rem}}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 
-def banner(title, subtitle, chip="RLS Active"):
+def banner(title, subtitle):
     st.markdown(
         f"""
-        <div class="cl-header">
-            <div>
-                <div class="cl-title">{title}</div>
-                <div class="cl-sub">{subtitle}</div>
-            </div>
-            <div class="cl-chip">🛡️ {chip}</div>
+        <div class="top-banner">
+            <div class="banner-kicker">CareLink Clinical OS · Hospital Operations</div>
+            <div class="banner-title">{title}</div>
+            <div class="banner-subtitle">{subtitle}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -202,7 +70,7 @@ def banner(title, subtitle, chip="RLS Active"):
 
 
 def stat_cards(cards):
-    cols = st.columns(len(cards))
+    cols = st.columns(len(cards), gap="medium")
     for c, (title, num, tag) in zip(cols, cards):
         c.markdown(
             f"""
@@ -299,14 +167,14 @@ def render_vitals_graphs(df, patient_name):
     fig1.add_trace(go.Scatter(
         x=ordered["Time"], y=ordered["Score"],
         mode="lines+markers", name="NEWS2 Score",
-        line=dict(color="#0f4c5c", width=3),
-        marker=dict(size=8, color="#ea580c"),
-        fill="tozeroy", fillcolor="rgba(15, 76, 92, 0.12)"
+        line=dict(color="#2563eb", width=3),
+        marker=dict(size=8, color="#f97316"),
+        fill="tozeroy", fillcolor="rgba(37, 99, 235, 0.12)"
     ))
     fig1.add_hline(y=5, line_dash="dash", line_color="#dc2626", annotation_text="Unsafe Threshold (5)")
     fig1.update_layout(
         title=f"NEWS2 Risk Trend – {patient_name}",
-        height=275, margin=dict(l=20, r=20, t=44, b=20),
+        height=270, margin=dict(l=20, r=20, t=42, b=20),
         paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc"
     )
     st.plotly_chart(fig1, use_container_width=True)
@@ -316,12 +184,12 @@ def render_vitals_graphs(df, patient_name):
     fig2.add_trace(go.Bar(
         x=["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"],
         y=[latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]],
-        marker_color=["#0f4c5c", "#0d9488", "#2563eb", "#d97706", "#dc2626"],
+        marker_color=["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#ef4444"],
         name="Latest Reading"
     ))
     fig2.update_layout(
         title="Latest Vitals Snapshot",
-        height=265, margin=dict(l=20, r=20, t=44, b=20),
+        height=260, margin=dict(l=20, r=20, t=42, b=20),
         paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc"
     )
     st.plotly_chart(fig2, use_container_width=True)
@@ -329,28 +197,23 @@ def render_vitals_graphs(df, patient_name):
 
 # ---------- login ----------
 def login_screen():
-    banner(
-        "CareLink Clinical OS",
-        "Cloud-Based Patient Handling System • ACL, NEWS2 Escalation & WhatsApp Alerts",
-        chip="Zero-Trust Ready",
+    banner("Welcome to CareLink", "A secure clinical workspace for patient monitoring, care coordination and hospital operations.")
+    st.markdown(
+        """
+        <div style="text-align:center;margin:5px 0 18px;">
+            <div style="font-size:.72rem;letter-spacing:.15em;font-weight:800;color:#0e8b83;text-transform:uppercase;">Secure staff access</div>
+            <div style="font-family:Manrope,sans-serif;font-size:1.45rem;font-weight:800;color:#142f42;margin-top:5px;">Sign in to your workspace</div>
+            <div style="font-size:.86rem;color:#718493;margin-top:4px;">Use your authorized hospital account to continue.</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    _, c, _ = st.columns([1, 1.25, 1])
+    _, c, _ = st.columns([1, 1.05, 1])
     with c:
-        st.markdown(
-            """
-            <div class="section-card">
-                <div class="section-label">Sign In to Ward Workspace</div>
-                <div style="font-size:0.86rem;color:#64748b;">
-                    Role-scoped access for Nurses, Doctors, and Administrators.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
         with st.form("login"):
-            email = st.text_input("Email", placeholder="name@hospital.test")
-            pw = st.text_input("Password", type="password")
-            ok = st.form_submit_button("Login", use_container_width=True)
+            email = st.text_input("Email", placeholder="name@hospital.com")
+            pw = st.text_input("Password", type="password", placeholder="Enter your password")
+            ok = st.form_submit_button("Sign in securely", use_container_width=True)
         if ok:
             try:
                 sb = anon_client()
@@ -374,12 +237,7 @@ def logout():
 
 # ---------- NURSE ----------
 def nurse_view(sb, me):
-    ward_name = me.get("ward") or "Ward"
-    banner(
-        f"Nurse Station – {ward_name}",
-        "Live Vitals Monitoring, NEWS2 Risk Alerts & WhatsApp Dispatch",
-        chip=ward_name,
-    )
+    banner(f"Nurse screen – {me['ward']}", "Live Vitals Monitoring, NEWS2 Risk Alerts & WhatsApp Dispatch")
     patients = sb.table("patients").select("*").order("bed_no").execute().data
     if not patients:
         st.info("No patients in your ward.")
@@ -387,31 +245,27 @@ def nurse_view(sb, me):
 
     open_al = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
     stat_cards([
-        ("Ward", ward_name, "Active Unit"),
+        ("Ward", me.get("ward") or "Ward", "Active Unit"),
         ("Patients", len(patients), "Assigned Beds"),
         ("Open Alerts", len(open_al), "Live Monitor"),
     ])
     st.write("")
 
-    st.markdown('<div class="section-card"><div class="section-label">Patient Roster Selection</div>', unsafe_allow_html=True)
     labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
     p = labels[st.selectbox("Select patient", list(labels))]
-    st.markdown("</div>", unsafe_allow_html=True)
     log_open(p["id"])
 
     left, right = st.columns([1, 1.35])
     with left:
-        st.markdown('<div class="section-card"><div class="section-label">Enter Checkup Result</div>', unsafe_allow_html=True)
+        st.markdown("### Record patient observations")
         with st.form("checkup", clear_on_submit=True):
             rr = st.number_input("Breathing rate (per min)", 0, 80, 16)
             spo2 = st.number_input("Oxygen SpO2 (%)", 50, 100, 98)
             bp = st.number_input("Systolic BP (mmHg)", 40, 300, 120)
             pulse = st.number_input("Pulse (per min)", 20, 250, 72)
             temp = st.number_input("Temperature (°C)", 30.0, 45.0, 37.0, step=0.1)
-            submit_checkup = st.form_submit_button("Save checkup", use_container_width=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        if submit_checkup:
+            go = st.form_submit_button("Save checkup", use_container_width=True)
+        if go:
             vals = dict(resp_rate=int(rr), spo2=int(spo2), systolic_bp=int(bp),
                         pulse=int(pulse), temp=float(temp))
             r = news2.check(vals)
@@ -445,7 +299,6 @@ def nurse_view(sb, me):
 @st.fragment(run_every=10)
 def live_panel(sb, p):
     """Refreshes every 10 seconds: red warning, doctor's advice, graphs & latest checkups."""
-    st.markdown('<div class="section-card"><div class="section-label">Live Alert & Escalation Status</div>', unsafe_allow_html=True)
     al = sb.table("alerts").select("*").eq("patient_id", p["id"]) \
         .order("sent_at", desc=True).limit(1).execute().data
     if al:
@@ -461,11 +314,8 @@ def live_panel(sb, p):
             wa_url, doc_name = build_whatsapp_link(p, f"🚨 PATIENT ALERT: {a['message']}")
             if wa_url:
                 st.link_button(f"📲 Open WhatsApp Alert ({doc_name})", wa_url)
-    else:
-        st.caption("No active alerts for this patient.")
-    st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<div class="section-card"><div class="section-label">Doctor’s Advice</div>', unsafe_allow_html=True)
+    st.markdown("### Clinical advice")
     adv = sb.table("advice").select("*").eq("patient_id", p["id"]) \
         .order("created_at", desc=True).limit(5).execute().data
     names = staff_names(sb)
@@ -474,13 +324,11 @@ def live_panel(sb, p):
             st.info(f"**{names.get(x['doctor_id'], 'Doctor')}** ({fmt_time(x['created_at'])}): {x['advice_text']}")
     else:
         st.caption("No advice yet.")
-    st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<div class="section-card"><div class="section-label">Latest Checkups & Telemetry Charts</div>', unsafe_allow_html=True)
+    st.markdown("### Patient monitoring history")
     df = show_checkups(sb, p["id"], 10)
     if df is not None and not df.empty:
         render_vitals_graphs(df, p["full_name"])
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def show_checkups(sb, patient_id, n=15):
@@ -501,16 +349,12 @@ def show_checkups(sb, patient_id, n=15):
 
 # ---------- DOCTOR ----------
 def doctor_view(sb, me):
+    banner(f"Doctor screen – {me['full_name']}", "Duty Control, Escalation Alerts, Vitals Analytics & Clinical Advice")
+
     sched = sb.table("doctor_schedule").select("*").eq("doctor_id", me["id"]).execute().data
     on_duty = sched[0]["on_duty"] if sched else True
     patients = sb.table("patients").select("*").order("ward").order("bed_no").execute().data
     open_rows = sb.table("alerts").select("*").in_("status", ["sent", "moved"]).execute().data
-
-    banner(
-        f"Doctor Workstation – {me['full_name']}",
-        "Duty Control, Escalation Alerts, Vitals Analytics & Clinical Advice",
-        chip="On Duty" if on_duty else "Off Duty (Backup Active)",
-    )
 
     stat_cards([
         ("Duty Status", "On Duty" if on_duty else "Off Duty", "Shift Control"),
@@ -519,39 +363,33 @@ def doctor_view(sb, me):
     ])
     st.write("")
 
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
     new = st.toggle("I am on duty", value=on_duty,
                     help="If you turn this off, alerts go to your backup doctor.")
     if new != on_duty:
         sb.rpc("set_my_duty", {"p_on_duty": new}).execute()
         st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
 
     alert_panel(sb, me)
 
-    st.markdown('<div class="section-card"><div class="section-label">Assigned & Covering Patients</div>', unsafe_allow_html=True)
+    st.markdown("### Patient directory")
     if not patients:
         st.info("No patients available to you.")
-        st.markdown("</div>", unsafe_allow_html=True)
         return
     labels = {}
     for p in patients:
         tag = "" if p["doctor_id"] == me["id"] else "  (covering)"
         labels[f"{p['ward']} Bed {p['bed_no']} – {p['full_name']}{tag}"] = p
     p = labels[st.selectbox("Select patient", list(labels))]
-    st.markdown("</div>", unsafe_allow_html=True)
     log_open(p["id"])
 
     c1, c2 = st.columns([3, 2])
     with c1:
-        st.markdown('<div class="section-card">', unsafe_allow_html=True)
-        st.markdown(f"**{p['full_name']}**, age {p['age']} • {p['ward']} Bed {p['bed_no']}")
+        st.markdown(f"**{p['full_name']}**, age {p['age']}")
         df = show_checkups(sb, p["id"], 15)
         if df is not None and not df.empty:
             render_vitals_graphs(df, p["full_name"])
-        st.markdown("</div>", unsafe_allow_html=True)
     with c2:
-        st.markdown('<div class="section-card"><div class="section-label">Write Clinical Advice</div>', unsafe_allow_html=True)
+        st.markdown("### Send clinical advice")
         with st.form("advice", clear_on_submit=True):
             text = st.text_area("Advice for the nurse")
             go = st.form_submit_button("Send advice", use_container_width=True)
@@ -568,17 +406,15 @@ def doctor_view(sb, me):
         for x in adv:
             st.caption(f"{names.get(x['doctor_id'], 'Doctor')} · {fmt_time(x['created_at'])}")
             st.write(x["advice_text"])
-        st.markdown("</div>", unsafe_allow_html=True)
 
 
 @st.fragment(run_every=10)
 def alert_panel(sb, me):
-    st.markdown('<div class="section-card"><div class="section-label">🔔 Open Alerts</div>', unsafe_allow_html=True)
     rows = sb.table("alerts").select("*").in_("status", ["sent", "moved"]) \
         .order("sent_at", desc=True).execute().data
+    st.markdown("### Active clinical alerts")
     if not rows:
         st.success("No open alerts.")
-        st.markdown("</div>", unsafe_allow_html=True)
         return
     names = staff_names(sb)
     for a in rows:
@@ -592,16 +428,11 @@ def alert_panel(sb, me):
                                        "seen_at": dt.datetime.now(dt.timezone.utc).isoformat()}) \
                 .eq("id", a["id"]).execute()
             st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 # ---------- ADMIN ----------
 def admin_view(sb, me):
-    banner(
-        "Administrator Console",
-        "Staff Accounts, WhatsApp Numbers, Patients, Backup Schedules & Audit Log",
-        chip="Zero-Trust ACL",
-    )
+    banner("Admin screen", "Staff Accounts, WhatsApp Numbers, Patients, Backup Schedules & Audit Log")
     st.caption("Admin cannot see checkup results or advice.")
 
     users = sb.table("users").select("id,full_name,role,ward,whatsapp_phone,active").execute().data
@@ -618,7 +449,7 @@ def admin_view(sb, me):
 
     with t1:
         st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
-        st.markdown("##### Add user")
+        st.markdown("#### Create staff account")
         with st.form("adduser", clear_on_submit=True):
             c = st.columns(5)
             name = c[0].text_input("Full name")
@@ -638,7 +469,7 @@ def admin_view(sb, me):
                 st.rerun()
             except Exception as e:
                 st.error(f"Could not create user: {e}")
-        st.markdown("##### WhatsApp alert / deactivate")
+        st.markdown("#### Staff account controls")
         if users:
             m = {u["full_name"]: u for u in users}
             who = m[st.selectbox("User", list(m))]
@@ -669,7 +500,7 @@ def admin_view(sb, me):
             df["nurse"] = df["nurse_id"].map(names)
             st.dataframe(df.drop(columns=["doctor_id", "nurse_id"]), hide_index=True,
                          use_container_width=True)
-        st.markdown("##### Register patient")
+        st.markdown("#### Register a patient")
         docs = {v: k for k, v in names.items() if "Dr" in v}
         nurses = {v: k for k, v in names.items() if "Nurse" in v}
         with st.form("addpat", clear_on_submit=True):
@@ -732,16 +563,19 @@ else:
     sb, me = st.session_state.sb, st.session_state.profile
     with st.sidebar:
         st.markdown(
-            f"""
-            <div class="sidebar-brand">
-                <div style="font-weight:800;font-size:1rem;color:#0f4c5c;">CareLink OS</div>
-                <div style="font-weight:700;font-size:0.92rem;color:#0f172a;margin-top:6px;">{me['full_name']}</div>
-                <div class="sidebar-role">{me['role']}</div>
+            """
+            <div class="carelink-brand">
+                <span class="carelink-mark">+</span><span class="carelink-name">CareLink</span>
+                <div class="carelink-tag">Clinical operating system</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Logout", use_container_width=True):
+        st.caption("SIGNED-IN STAFF MEMBER")
+        st.markdown(f"**{me['full_name']}**")
+        st.caption(f"{me['role'].title()} workspace")
+        st.markdown("---")
+        if st.button("Log out", use_container_width=True):
             logout()
     {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view}[me["role"]](sb, me)
     if me["role"] == "admin":
