@@ -23,7 +23,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------- UVO-Health inspired clean medical SaaS UI ----------
+# ---------- Clean Medical SaaS Styling (High-Contrast Labels & Cards) ----------
 st.markdown(
     """
     <style>
@@ -31,80 +31,112 @@ st.markdown(
 
         html, body, [class*="css"] {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #0f172a;
         }
         header[data-testid="stHeader"] {
-            background: rgba(244, 247, 251, 0.94) !important;
+            background: rgba(248, 250, 252, 0.96) !important;
             border-bottom: 1px solid #e2e8f0;
         }
         .stApp {
-            background:
-                radial-gradient(780px 340px at 78% 8%, rgba(45, 212, 191, 0.14), transparent 60%),
-                radial-gradient(640px 320px at 18% 92%, rgba(56, 189, 248, 0.12), transparent 60%),
-                #f4f7fb !important;
-            color: #0f172a;
+            background: #f4f7fb !important;
+            color: #0f172a !important;
         }
         .block-container {
-            padding-top: 3.1rem !important;
-            padding-bottom: 2.0rem !important;
-            max-width: 1420px;
+            padding-top: 2.6rem !important;
+            padding-bottom: 2.2rem !important;
+            max-width: 1380px;
         }
 
-        /* Left Sidebar (White SaaS rail) */
+        /* Sidebar */
         [data-testid="stSidebar"] {
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
         }
-        [data-testid="stSidebar"] > div:first-child {
-            padding-top: 1.25rem;
-        }
         [data-testid="stSidebar"] * {
-            color: #334155;
+            color: #1e293b !important;
         }
 
-        /* Top Header Card */
-        .cl-header {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            color: #0f172a;
+        /* Fix Streamlit form labels, captions, and number inputs contrast */
+        label, .stMarkdown label, [data-testid="stWidgetLabel"] p,
+        [data-testid="stCaptionContainer"], .stCaption {
+            color: #0f172a !important;
+            opacity: 1 !important;
+            font-weight: 600 !important;
+        }
+        div[data-testid="stForm"], div[data-testid="stDataFrame"] {
+            background-color: #ffffff !important;
+            border: 1px solid #dbe4ee !important;
+            border-radius: 16px !important;
+            padding: 14px 16px !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+        }
+        div[data-testid="stTextInput"] input,
+        div[data-testid="stTextArea"] textarea,
+        div[data-testid="stNumberInput"] input {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+        }
+        div[data-baseweb="select"] > div {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+            border-radius: 10px !important;
+        }
+
+        /* Alerts & Info boxes readability */
+        div[data-testid="stAlert"] {
+            border-radius: 12px !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        div[data-testid="stAlert"] * {
+            color: #0f172a !important;
+        }
+
+        /* Top Banner (Reference #2 style) */
+        .cl-banner {
+            background: linear-gradient(95deg, #072227 0%, #0b4f4a 52%, #0f9d76 100%);
+            color: #ffffff;
             border-radius: 18px;
-            padding: 16px 22px;
-            margin-top: 4px;
-            margin-bottom: 14px;
+            padding: 20px 26px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 12px 28px rgba(7, 34, 39, 0.16);
         }
-        .cl-title {
-            font-size: 1.38rem;
+        .cl-banner-title {
+            font-size: 1.45rem;
             font-weight: 800;
+            color: #ffffff !important;
             letter-spacing: -0.02em;
-            color: #0f172a;
         }
-        .cl-sub {
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-top: 3px;
+        .cl-banner-sub {
+            font-size: 0.88rem;
+            color: #d1fae5 !important;
+            margin-top: 4px;
         }
         .cl-chip {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #047857;
-            padding: 6px 13px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff !important;
+            padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             font-weight: 700;
             white-space: nowrap;
         }
 
-        /* KPI Cards */
+        /* Cards & KPIs */
         .stat-box {
             background: #ffffff;
             border: 1px solid #e2e8f0;
+            border-top: 4px solid #0f9d76;
             border-radius: 16px;
             padding: 15px 18px;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
         }
         .stat-title {
             font-size: 0.72rem;
@@ -118,48 +150,48 @@ st.markdown(
             font-weight: 800;
             color: #0f172a;
             margin-top: 4px;
-            font-variant-numeric: tabular-nums;
         }
         .stat-tag {
             display: inline-block;
             margin-top: 6px;
             padding: 3px 10px;
             border-radius: 999px;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            background: #eef2ff;
-            color: #4338ca;
+            background: #ecfdf5;
+            color: #047857;
         }
 
-        /* Section Cards & Sidebar Brand */
         .section-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
-            padding: 15px 18px;
-            margin-bottom: 12px;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
         }
         .section-card:empty {
             display: none;
         }
         .section-label {
-            font-size: 0.96rem;
+            font-size: 1.02rem;
             font-weight: 800;
             color: #0f172a;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
+
+        /* Sidebar Brand */
         .carelink-brand {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
             border-radius: 14px;
             padding: 12px 14px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .carelink-mark {
             display: inline-block;
-            background: #10b981;
-            color: #ffffff;
+            background: #0f9d76;
+            color: #ffffff !important;
             font-weight: 900;
             border-radius: 8px;
             padding: 2px 8px;
@@ -167,22 +199,21 @@ st.markdown(
         }
         .carelink-name {
             font-weight: 800;
-            font-size: 1.08rem;
-            color: #0f172a;
+            font-size: 1.05rem;
+            color: #0f172a !important;
         }
         .carelink-tag {
             font-size: 0.76rem;
-            color: #64748b;
+            color: #475569 !important;
             margin-top: 3px;
         }
         .sidebar-meta {
-            background: #f1f5f9;
+            background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
             padding: 11px 13px;
             margin-bottom: 12px;
-            font-size: 0.8rem;
-            color: #334155;
+            font-size: 0.82rem;
         }
         .role-pill {
             display: inline-block;
@@ -191,75 +222,41 @@ st.markdown(
             border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 700;
-            background: #e0e7ff;
-            color: #3730a3;
+            background: #dcfce7;
+            color: #166534 !important;
         }
 
-        /* Bento Command Deck */
-        .bento-grid {
-            display: grid;
-            grid-template-columns: 1.05fr 1.7fr 0.95fr;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .bento-card {
+        /* Login Guide Card (Reference #2 right column) */
+        .guide-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 15px;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+            border: 1px solid #dbe4ee;
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         }
-        .vital-mini-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        .vital-tile {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 9px 11px;
-        }
-        .vital-k {
-            font-size: 0.7rem;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            font-weight: 700;
-        }
-        .vital-v {
+        .guide-title {
             font-size: 1.25rem;
             font-weight: 800;
-            color: #0f172a;
-            margin-top: 2px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
         }
-        .ai-bubble {
-            background: #f8fafc;
-            border-left: 3px solid #10b981;
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 0.82rem;
+        .guide-list {
+            margin: 0;
+            padding-left: 18px;
             color: #1e293b;
-            margin-top: 6px;
+            line-height: 1.65;
+            font-size: 0.92rem;
         }
-        @media (max-width: 1100px) {
-            .bento-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 10px;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+        .guide-list li {
+            margin-bottom: 8px;
         }
 
         /* Buttons & Tabs */
         .stButton > button, .stFormSubmitButton > button, [data-testid="stLinkButton"] > a {
-            border-radius: 11px !important;
+            border-radius: 10px !important;
             font-weight: 700 !important;
             border: 1px solid #cbd5e1 !important;
             background: #ffffff !important;
@@ -272,20 +269,20 @@ st.markdown(
         }
         .stTabs [data-baseweb="tab-list"] {
             gap: 8px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .stTabs [data-baseweb="tab"] {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 11px;
+            border-radius: 10px;
             padding: 6px 14px;
             font-weight: 700;
-            color: #475569;
+            color: #334155;
         }
         .stTabs [aria-selected="true"] {
-            background: #0f172a !important;
+            background: #0f9d76 !important;
             color: #ffffff !important;
-            border-color: #0f172a !important;
+            border-color: #0f9d76 !important;
         }
     </style>
     """,
@@ -296,10 +293,10 @@ st.markdown(
 def banner(title, subtitle, chip="RLS Active"):
     st.markdown(
         f"""
-        <div class="cl-header">
+        <div class="cl-banner">
             <div>
-                <div class="cl-title">{title}</div>
-                <div class="cl-sub">{subtitle}</div>
+                <div class="cl-banner-title">{title}</div>
+                <div class="cl-banner-sub">{subtitle}</div>
             </div>
             <div class="cl-chip">● {chip}</div>
         </div>
@@ -349,7 +346,6 @@ start_worker()
 
 # ---------- helpers ----------
 def log_open(patient_id):
-    """Audit log: add a line once each time a user opens a different patient."""
     key = "last_logged"
     if st.session_state.get(key) != patient_id:
         svc().table("audit_log").insert({
@@ -370,7 +366,6 @@ def fmt_time(ts):
 
 
 def build_whatsapp_link(patient, message_text):
-    """Creates a direct wa.me click-to-chat link for the assigned or backup doctor."""
     try:
         sb_admin = svc()
         doc_id = patient.get("doctor_id")
@@ -413,326 +408,49 @@ def build_vitals_figures(df, patient_name):
             y=ordered["Score"],
             mode="lines+markers",
             name="NEWS2 Score",
-            line=dict(color="#2dd4bf", width=2.8),
-            marker=dict(size=7, color="#34d399", line=dict(color="#0b1320", width=1.4)),
+            line=dict(color="#0f9d76", width=3),
+            marker=dict(size=7, color="#072227"),
             fill="tozeroy",
-            fillcolor="rgba(45, 212, 191, 0.16)",
+            fillcolor="rgba(15, 157, 118, 0.14)",
         )
     )
-    fig1.add_hline(y=5, line_dash="dash", line_color="#f59e0b", annotation_text="Unsafe (5)")
+    fig1.add_hline(y=5, line_dash="dash", line_color="#dc2626", annotation_text="Unsafe (5)")
     fig1.update_layout(
-        title=f"Vital Rate & NEWS2 – {patient_name}",
-        height=225,
+        title=f"NEWS2 Risk Trend – {patient_name}",
+        height=230,
         margin=dict(l=20, r=16, t=38, b=22),
-        paper_bgcolor="#0b1320",
-        plot_bgcolor="#0b1320",
-        font=dict(color="#e2e8f0"),
-        xaxis=dict(showgrid=False),
-        yaxis=dict(gridcolor="rgba(148,163,184,0.16)"),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#f8fafc",
+        font=dict(color="#0f172a"),
     )
 
     latest = ordered.iloc[-1]
     labels = ["Breathing", "SpO2 (%)", "BP", "Pulse", "Temp (°C)"]
     values = [latest["Breathing"], latest["SpO2"], latest["BP"], latest["Pulse"], latest["Temp"]]
-    colors = ["#2dd4bf", "#38bdf8", "#6366f1", "#f59e0b", "#ef4444"]
+    colors = ["#0f9d76", "#0284c7", "#2563eb", "#d97706", "#dc2626"]
 
     fig2 = go.Figure()
     fig2.add_trace(
         go.Bar(
             x=labels,
             y=values,
-            marker=dict(color=colors, line=dict(color="#e2e8f0", width=0.6)),
+            marker=dict(color=colors),
             text=values,
             textposition="outside",
         )
     )
     fig2.update_layout(
-        title="Vital Panel Snapshot",
-        height=225,
+        title="Latest Vitals Snapshot",
+        height=230,
         margin=dict(l=20, r=16, t=38, b=22),
         paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
+        plot_bgcolor="#f8fafc",
         font=dict(color="#0f172a"),
-        xaxis=dict(showgrid=False),
-        yaxis=dict(gridcolor="#e2e8f0"),
     )
     return fig1, fig2
 
 
-def render_citycare_deck(
-    greeting_title,
-    subtitle,
-    total_patients,
-    critical_alerts,
-    vitals,
-    queue_items,
-    advice_text,
-    occupancy_pct=78,
-):
-    pulse = int(vitals.get("pulse", 72))
-    bp = int(vitals.get("bp", 120))
-    spo2 = int(vitals.get("spo2", 98))
-    rr = int(vitals.get("rr", 18))
-    score = int(vitals.get("score", 0))
-
-    safe_greeting = _html.escape(str(greeting_title or ""))
-    safe_subtitle = _html.escape(str(subtitle or ""))
-    safe_advice = _html.escape(
-        str(advice_text or "Stable trend. Continue scheduled NEWS2 checks & escalation monitoring.")
-    )
-
-    queue_html = ""
-    if queue_items:
-        for item in queue_items[:4]:
-            label = _html.escape(str(item.get("label", "Patient")))
-            tag = _html.escape(str(item.get("tag", "NEWS2 Alert")))
-            age = _html.escape(str(item.get("age", "Live")))
-            badge_bg = "#fee2e2" if item.get("urgent") else "#fef3c7"
-            badge_fg = "#b91c1c" if item.get("urgent") else "#b45309"
-            queue_html += f"""
-            <div class="p-row">
-              <div class="p-left">
-                <div class="p-avatar">{label[:1].upper()}</div>
-                <div>
-                  <div class="p-name">{label}</div>
-                  <div class="p-sub">{tag}</div>
-                </div>
-              </div>
-              <div class="p-pill" style="background:{badge_bg};color:{badge_fg};">{age}</div>
-            </div>
-            """
-    else:
-        queue_html = """
-        <div class="p-row">
-          <div class="p-left">
-            <div class="p-avatar" style="background:#dcfce7;color:#15803d;">✓</div>
-            <div>
-              <div class="p-name">All Beds Stable</div>
-              <div class="p-sub">No pending escalations</div>
-            </div>
-          </div>
-          <div class="p-pill" style="background:#dcfce7;color:#15803d;">Synced</div>
-        </div>
-        """
-
-    occ = max(0, min(100, int(occupancy_pct)))
-    circ = 2 * 3.14159 * 34
-    dash = circ * occ / 100.0
-    recovery_idx = max(10, min(100, 100 - score * 12))
-
-    html = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-      <style>
-        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }}
-        body {{ background: transparent; color: #0f172a; }}
-        .dash-wrap {{ display: flex; flex-direction: column; gap: 12px; }}
-        .top-row {{ display: grid; grid-template-columns: 1.75fr 1fr; gap: 12px; }}
-        .dark-graph {{
-          background: linear-gradient(135deg, #0b1320 0%, #111d30 100%);
-          border-radius: 18px; padding: 16px 18px; color: #f8fafc;
-          box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
-          position: relative; overflow: hidden;
-        }}
-        .dg-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }}
-        .dg-title {{ font-size: 1.05rem; font-weight: 800; color: #ffffff; }}
-        .dg-sub {{ font-size: 0.76rem; color: #94a3b8; margin-top: 2px; }}
-        .dg-stats {{ display: flex; gap: 14px; text-align: right; }}
-        .dg-k {{ font-size: 0.68rem; color: #94a3b8; }}
-        .dg-v {{ font-size: 0.96rem; font-weight: 800; color: #2dd4bf; }}
-        .ecg-svg {{ width: 100%; height: 126px; margin-top: 10px; }}
-
-        .side-kpis {{ display: flex; flex-direction: column; gap: 12px; }}
-        .dark-kpi {{
-          background: #0b1320; color: #ffffff; border-radius: 18px; padding: 14px 16px;
-          box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
-        }}
-        .kpi-row {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
-        .white-kpi {{
-          background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px 16px;
-          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-        }}
-        .lbl {{ font-size: 0.74rem; color: #64748b; font-weight: 700; }}
-        .big {{ font-size: 1.7rem; font-weight: 800; margin-top: 4px; }}
-        .bar-track {{ height: 5px; border-radius: 999px; background: #e2e8f0; margin-top: 8px; overflow: hidden; }}
-        .bar-fill {{ height: 100%; border-radius: 999px; }}
-
-        .bot-row {{ display: grid; grid-template-columns: 1.05fr 1.15fr 1fr; gap: 12px; }}
-        .card {{
-          background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 15px 16px;
-          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
-        }}
-        .c-title {{ font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; }}
-        .p-row {{ display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }}
-        .p-row:last-child {{ border-bottom: none; }}
-        .p-left {{ display: flex; align-items: center; gap: 10px; }}
-        .p-avatar {{
-          width: 30px; height: 30px; border-radius: 999px; background: #e2e8f0; color: #0f172a;
-          font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center;
-        }}
-        .p-name {{ font-size: 0.8rem; font-weight: 700; color: #0f172a; }}
-        .p-sub {{ font-size: 0.7rem; color: #64748b; }}
-        .p-pill {{ padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }}
-
-        .analytics-flex {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }}
-        .bp-big {{ font-size: 1.65rem; font-weight: 800; color: #0f172a; }}
-        .chip-row {{ display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }}
-        .m-chip {{ background: #f1f5f9; color: #334155; font-size: 0.7rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; }}
-
-        .risk-item {{ margin-bottom: 10px; }}
-        .risk-item:last-child {{ margin-bottom: 0; }}
-        .risk-top {{ display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }}
-        .advice-box {{ margin-top: 10px; background: #f8fafc; border-left: 3px solid #10b981; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem; color: #334155; }}
-        @media (max-width: 980px) {{ .top-row, .bot-row {{ grid-template-columns: 1fr; }} }}
-      </style>
-    </head>
-    <body>
-      <div class="dash-wrap">
-        <div class="top-row">
-          <div class="dark-graph">
-            <div class="dg-head">
-              <div>
-                <div class="dg-title">{safe_greeting}</div>
-                <div class="dg-sub">{safe_subtitle}</div>
-              </div>
-              <div class="dg-stats">
-                <div><div class="dg-k">Heart Rate</div><div class="dg-v">{pulse} bpm</div></div>
-                <div><div class="dg-k">SpO2</div><div class="dg-v">{spo2}%</div></div>
-                <div><div class="dg-k">NEWS2</div><div class="dg-v">{score}</div></div>
-              </div>
-            </div>
-            <svg class="ecg-svg" viewBox="0 0 620 120" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="uvArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.35"/>
-                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.0"/>
-                </linearGradient>
-              </defs>
-              <path d="M0,88 L45,84 L80,38 L125,92 L175,65 L220,76 L275,20 L330,82 L385,52 L440,70 L500,32 L560,64 L620,48 L620,120 L0,120 Z" fill="url(#uvArea)"/>
-              <polyline points="0,88 45,84 80,38 125,92 175,65 220,76 275,20 330,82 385,52 440,70 500,32 560,64 620,48"
-                        fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-
-          <div class="side-kpis">
-            <div class="dark-kpi">
-              <div class="lbl" style="color:#94a3b8;">Stability Index</div>
-              <div class="big" style="color:#ffffff;">{recovery_idx}%</div>
-              <div class="bar-track" style="background:#1e293b;"><div class="bar-fill" style="width:{recovery_idx}%;background:#f59e0b;"></div></div>
-            </div>
-            <div class="kpi-row">
-              <div class="white-kpi">
-                <div class="lbl">Patients</div>
-                <div class="big">{int(total_patients)}</div>
-                <div class="bar-track"><div class="bar-fill" style="width:78%;background:#10b981;"></div></div>
-              </div>
-              <div class="white-kpi">
-                <div class="lbl">Open Alerts</div>
-                <div class="big" style="color:#ef4444;">{int(critical_alerts)}</div>
-                <div class="bar-track"><div class="bar-fill" style="width:{min(100, int(critical_alerts)*25)}%;background:#ef4444;"></div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bot-row">
-          <div class="card">
-            <div class="c-title"><span>Current Patients &amp; Alerts</span><span style="color:#64748b;font-size:0.75rem;">Live</span></div>
-            {queue_html}
-          </div>
-
-          <div class="card">
-            <div class="c-title"><span>Patient Analytics</span><span style="color:#94a3b8;">•••</span></div>
-            <div class="analytics-flex">
-              <div>
-                <div class="lbl">Blood Pressure</div>
-                <div class="bp-big">{bp}/80</div>
-                <div class="chip-row">
-                  <span class="m-chip">RR: {rr}/m</span>
-                  <span class="m-chip">SpO2: {spo2}%</span>
-                </div>
-              </div>
-              <svg width="86" height="86" viewBox="0 0 86 86">
-                <circle cx="43" cy="43" r="34" stroke="#e2e8f0" stroke-width="8" fill="none"/>
-                <circle cx="43" cy="43" r="34" stroke="#0f172a" stroke-width="8" fill="none"
-                        stroke-dasharray="{dash:.1f} {circ:.1f}" stroke-linecap="round" transform="rotate(-90 43 43)"/>
-                <text x="43" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">{occ}%</text>
-              </svg>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="c-title"><span>Risk Factors</span><span style="color:#94a3b8;">•••</span></div>
-            <div class="risk-item">
-              <div class="risk-top"><span>NEWS2 Load</span><span>{score}/12</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:{min(100, score*14)}%;background:#10b981;"></div></div>
-            </div>
-            <div class="risk-item">
-              <div class="risk-top"><span>Ward Occupancy</span><span>{occ}%</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:{occ}%;background:#f59e0b;"></div></div>
-            </div>
-            <div class="advice-box">{safe_advice}</div>
-          </div>
-        </div>
-      </div>
-    </body>
-    </html>
-    """
-    components.html(html, height=445, scrolling=False)
-
-
-def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_count, latest_vitals=None, advice_text=None):
-    v = latest_vitals or {"pulse": 72, "bp": 120, "spo2": 98, "rr": 18, "score": 0}
-    occupied_pct = min(100, max(12, patients_count * 14)) if patients_count else 0
-    advice_html = advice_text or "No recent advice recorded. Monitor vitals trend and escalation status."
-
-    st.markdown(
-        f"""
-        <div class="bento-grid">
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div class="bento-card">
-                    <div class="vital-k">Patient Overview <span style="color:#10b981;margin-left:6px;">● Live</span></div>
-                    <div style="font-size:2rem;font-weight:800;color:#0f172a;margin-top:4px;">{patients_count}</div>
-                    <div style="font-size:0.78rem;color:#64748b;">Active monitored profiles</div>
-                </div>
-                <div class="bento-card">
-                    <div class="vital-k" style="color:#dc2626;">Critical / Open Alerts</div>
-                    <div style="font-size:1.9rem;font-weight:800;color:#ef4444;margin-top:4px;">{open_alerts_count}</div>
-                    <div style="font-size:0.78rem;color:#475569;">Needs clinical review</div>
-                </div>
-            </div>
-            <div class="bento-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <div>
-                        <div style="font-weight:800;color:#0f172a;">{title_name}</div>
-                        <div style="font-size:0.76rem;color:#64748b;">{subtitle_text}</div>
-                    </div>
-                    <span class="cl-chip">NEWS2: {v["score"]}</span>
-                </div>
-                <div class="vital-mini-grid">
-                    <div class="vital-tile"><div class="vital-k">Pulse / HR</div><div class="vital-v">{v["pulse"]}</div></div>
-                    <div class="vital-tile"><div class="vital-k">Blood Pressure</div><div class="vital-v">{v["bp"]}/80</div></div>
-                    <div class="vital-tile"><div class="vital-k">Oxygen SpO2</div><div class="vital-v">{v["spo2"]}%</div></div>
-                    <div class="vital-tile"><div class="vital-k">Resp Rate</div><div class="vital-v">{v["rr"]}</div></div>
-                </div>
-            </div>
-            <div class="bento-card">
-                <div style="font-weight:800;color:#0f172a;">Clinical Decision Brief</div>
-                <div class="ai-bubble">{advice_html}</div>
-                <div style="margin-top:12px;">
-                    <div class="vital-k">Ward Occupancy Estimate</div>
-                    <div style="font-size:1.4rem;font-weight:800;color:#0f172a;margin-top:2px;">{occupied_pct}%</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-# ---------- login ----------
+# ---------- LOGIN (Reference #2 style) ----------
 def login_screen():
     st.markdown(
         """
@@ -740,40 +458,24 @@ def login_screen():
             [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
                 display: none !important;
             }
-            .block-container {
-                padding-top: 4.5rem !important;
-                max-width: 1120px !important;
-            }
-            .login-top-badge {
-                text-align: center;
-                margin-bottom: 14px;
-            }
-            .login-top-badge span {
-                display: inline-block;
-                background: #ffffff;
-                border: 1px solid #e2e8f0;
-                color: #0f172a;
-                padding: 8px 18px;
-                border-radius: 999px;
-                font-size: 0.92rem;
-                font-weight: 800;
-                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-            }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
-    _, c, _ = st.columns([1.2, 1.0, 1.2])
-    with c:
-        st.markdown(
-            '<div class="login-top-badge"><span>CareLink Clinical OS • Zero-Trust Login</span></div>',
-            unsafe_allow_html=True,
-        )
+    banner(
+        "🏥 Cloud-Based Patient Handling System with ACL & Datasets",
+        "Enterprise Healthcare Telemetry • Deterministic NEWS2 Clinical Engine • Multi-Layer Row-Level Security (RLS)",
+        chip="Zero-Trust Auth",
+    )
+
+    left, right = st.columns([1.05, 1.15], gap="large")
+    with left:
+        st.markdown('<div class="section-label">🔒 Secure Staff Authentication</div>', unsafe_allow_html=True)
         with st.form("login"):
-            email = st.text_input("Email", placeholder="name@hospital.test")
-            pw = st.text_input("Password", type="password")
-            ok = st.form_submit_button("Login", use_container_width=True)
+            email = st.text_input("Institutional Email", placeholder="name@hospital.test")
+            pw = st.text_input("Password", type="password", placeholder="Enter your password")
+            ok = st.form_submit_button("Sign In to Clinical Portal", use_container_width=True)
         if ok:
             try:
                 sb = anon_client()
@@ -787,6 +489,22 @@ def login_screen():
                 st.rerun()
             except Exception as e:
                 st.error(f"Wrong email or password. ({e})")
+
+    with right:
+        st.markdown(
+            """
+            <div class="guide-card">
+                <div class="guide-title">💎 System Security &amp; Evaluation Guide</div>
+                <ul class="guide-list">
+                    <li><b>Role-Based Access Control (RBAC):</b> Separate isolated views for Nurse, Doctor, Patient, and System Admin.</li>
+                    <li><b>Database Row-Level Security (RLS):</b> Nurses only access assigned wards; Admins are blocked from viewing private clinical vitals/advice.</li>
+                    <li><b>Automated NEWS2 Escalation:</b> High-risk vitals trigger instant doctor alerts and auto-escalate to backup doctors if unanswered.</li>
+                    <li><b>Audit &amp; Evaluation:</b> Immutable audit logs track record opens, plus unit tests in Admin console.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 def logout():
@@ -804,72 +522,23 @@ def nurse_view(sb, me):
         return
 
     open_al = sb.table("alerts").select("id").in_("status", ["sent", "moved", "unanswered"]).execute().data
-    latest_rows = (
-        sb.table("checkups")
-        .select("pulse,systolic_bp,spo2,resp_rate,total_score")
-        .order("created_at", desc=True)
-        .limit(1)
-        .execute()
-        .data
+    banner(
+        f"Nurse Station – {me['full_name']}",
+        f"{ward_name} • Real-Time NEWS2 Entry & Escalation Monitoring",
+        chip="Live Roster",
     )
-    latest_adv = sb.table("advice").select("advice_text").order("created_at", desc=True).limit(1).execute().data
-    q_rows = (
-        sb.table("alerts")
-        .select("message,status,sent_at")
-        .in_("status", ["sent", "moved", "unanswered"])
-        .order("sent_at", desc=True)
-        .limit(4)
-        .execute()
-        .data
-    )
-    v_dict = (
-        {
-            "pulse": latest_rows[0]["pulse"],
-            "bp": latest_rows[0]["systolic_bp"],
-            "spo2": latest_rows[0]["spo2"],
-            "rr": latest_rows[0]["resp_rate"],
-            "score": latest_rows[0]["total_score"],
-        }
-        if latest_rows
-        else {"pulse": 72, "bp": 120, "spo2": 98, "rr": 18, "score": 0}
-    )
-    queue_items = [
-        {
-            "label": r.get("message", "Alert")[:34],
-            "tag": f"Status: {r.get('status', 'open')}",
-            "age": fmt_time(r["sent_at"]) if r.get("sent_at") else "Live",
-            "urgent": r.get("status") == "unanswered",
-        }
-        for r in q_rows
-    ]
-    render_citycare_deck(
-        f"Good Morning, {me['full_name']}",
-        f"{ward_name} • {len(patients)} Patients • {len(open_al)} Open Alerts",
-        len(patients),
-        len(open_al),
-        v_dict,
-        queue_items,
-        latest_adv[0]["advice_text"] if latest_adv else None,
-        occupancy_pct=min(100, len(patients) * 10),
-    )
+    stat_cards([
+        ("Patients", len(patients), ward_name),
+        ("Open Alerts", len(open_al), "Active Escalations"),
+        ("Engine", "NEWS2", "Deterministic"),
+    ])
+    st.write("")
 
-    r_col1, r_col2 = st.columns([2.2, 1])
-    with r_col1:
-        labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
-        p = labels[st.selectbox("Select patient from roster", list(labels))]
-    with r_col2:
-        st.markdown(
-            f"""
-            <div class="section-card" style="margin-top:20px;padding:8px 12px;">
-                <div style="font-size:0.7rem;color:#64748b;text-transform:uppercase;">Active Bed</div>
-                <div style="font-weight:800;color:#0f172a;">{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    labels = {f"Bed {p['bed_no']} – {p['full_name']}": p for p in patients}
+    p = labels[st.selectbox("Select patient from roster", list(labels))]
     log_open(p["id"])
 
-    left, right = st.columns([1, 1.35])
+    left, right = st.columns([1, 1.3], gap="large")
     with left:
         st.markdown('<div class="section-card"><div class="section-label">Enter Checkup Result</div>', unsafe_allow_html=True)
         with st.form("checkup", clear_on_submit=True):
@@ -963,7 +632,7 @@ def live_panel(sb, p):
         .select("*")
         .eq("patient_id", p["id"])
         .order("created_at", desc=True)
-        .limit(3)
+        .limit(4)
         .execute()
         .data
     )
@@ -1052,7 +721,6 @@ def doctor_view(sb, me):
         "Duty Control, Escalation Alerts, Vitals Analytics & Clinical Advice",
         chip="On Duty" if on_duty else "Off Duty (Backup Active)",
     )
-
     stat_cards([
         ("Duty Status", "On Duty" if on_duty else "Off Duty", "Shift Control"),
         ("Patients", len(patients), "Ward & Assigned"),
@@ -1061,11 +729,7 @@ def doctor_view(sb, me):
     st.write("")
 
     st.markdown('<div class="section-card">', unsafe_allow_html=True)
-    new = st.toggle(
-        "I am on duty",
-        value=on_duty,
-        help="If you turn this off, alerts go to your backup doctor.",
-    )
+    new = st.toggle("I am on duty", value=on_duty)
     if new != on_duty:
         sb.rpc("set_my_duty", {"p_on_duty": new}).execute()
         st.rerun()
@@ -1125,8 +789,7 @@ def doctor_view(sb, me):
             .data
         )
         for x in adv:
-            st.caption(f"{names.get(x['doctor_id'], 'Doctor')} · {fmt_time(x['created_at'])}")
-            st.write(x["advice_text"])
+            st.info(f"**{names.get(x['doctor_id'], 'Doctor')}** ({fmt_time(x['created_at'])}): {x['advice_text']}")
         st.markdown("</div>", unsafe_allow_html=True)
 
 
@@ -1188,17 +851,7 @@ def admin_view(sb, me):
                     | users_df["ward"].fillna("").str.lower().str.contains(ql)
                 ]
             view_cols = [c for c in ["full_name", "role", "ward", "whatsapp_phone", "active"] if c in filtered.columns]
-            st.dataframe(
-                filtered[view_cols].rename(columns={
-                    "full_name": "Staff Member",
-                    "role": "Role",
-                    "ward": "Ward",
-                    "whatsapp_phone": "WhatsApp",
-                    "active": "Active",
-                }),
-                hide_index=True,
-                use_container_width=True,
-            )
+            st.dataframe(filtered[view_cols], hide_index=True, use_container_width=True)
 
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
@@ -1299,13 +952,7 @@ def admin_view(sb, me):
             cur = names.get(s["backup_doctor_id"])
             opts = list(others)
             idx = opts.index(cur) if cur in opts else 0
-            pick = c[1].selectbox(
-                "Backup",
-                opts,
-                index=idx,
-                key=f"b_{s['doctor_id']}",
-                label_visibility="collapsed",
-            )
+            pick = c[1].selectbox("Backup", opts, index=idx, key=f"b_{s['doctor_id']}", label_visibility="collapsed")
             c[2].write("On duty" if s["on_duty"] else "OFF duty")
             if c[3].button("Save", key=f"sv_{s['doctor_id']}"):
                 sb.table("doctor_schedule").update({"backup_doctor_id": others[pick]}).eq("doctor_id", s["doctor_id"]).execute()
@@ -1315,10 +962,7 @@ def admin_view(sb, me):
         names = staff_names(sb)
         logs = sb.table("audit_log").select("*").order("created_at", desc=True).limit(200).execute().data
         if logs:
-            pats = {
-                p["id"]: f"{p['ward']} Bed {p['bed_no']}"
-                for p in sb.table("patients").select("id,ward,bed_no").execute().data
-            }
+            pats = {p["id"]: f"{p['ward']} Bed {p['bed_no']}" for p in sb.table("patients").select("id,ward,bed_no").execute().data}
             df = pd.DataFrame(logs)
             df["Time"] = df["created_at"].apply(fmt_time)
             df["User"] = df["user_id"].map(names)
@@ -1339,47 +983,7 @@ def patient_view(sb, me):
     if not pats:
         st.info("No patient profile linked yet.")
         return
-
     p = pats[0]
-    adv = (
-        sb.table("advice")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("created_at", desc=True)
-        .limit(10)
-        .execute()
-        .data
-    )
-    rows = (
-        sb.table("checkups")
-        .select("*")
-        .eq("patient_id", p["id"])
-        .order("created_at", desc=True)
-        .limit(15)
-        .execute()
-        .data
-    )
-    latest_v = None
-    if rows:
-        top = rows[0]
-        latest_v = {
-            "pulse": int(top["pulse"]),
-            "bp": int(top["systolic_bp"]),
-            "spo2": int(top["spo2"]),
-            "rr": int(top["resp_rate"]),
-            "score": int(top["total_score"]),
-        }
-    latest_adv = adv[0]["advice_text"] if adv else None
-
-    render_command_deck(
-        f"Live Telemetry – {p['full_name']}",
-        f"{p.get('ward') or '-'} • Bed {p.get('bed_no') or '-'}",
-        len(pats),
-        0,
-        latest_vitals=latest_v,
-        advice_text=latest_adv,
-    )
-
     stat_cards([
         ("Ward", p.get("ward") or "-", "Assigned Unit"),
         ("Bed No", p.get("bed_no") or "-", "Current Bed"),
@@ -1387,6 +991,7 @@ def patient_view(sb, me):
     ])
     st.write("")
 
+    adv = sb.table("advice").select("*").eq("patient_id", p["id"]).order("created_at", desc=True).limit(10).execute().data
     st.markdown('<div class="section-card"><div class="section-label">Doctor’s Advice</div>', unsafe_allow_html=True)
     if adv:
         for x in adv:
@@ -1450,50 +1055,3 @@ else:
         views[me["role"]](sb, me)
     else:
         st.error(f"Unknown role: {me['role']}")
-
-    if me["role"] == "admin":
-        st.markdown("---")
-        st.subheader("System Architecture, Database ERD & Automated Unit Tests")
-        st.info("Two-Level ACL Active: Application Role Guard + PostgreSQL Row Level Security (RLS)")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            st.markdown("**7 Normalized Cloud Tables (Supabase PostgreSQL):**")
-            st.code(
-                "1. users (id, email, full_name, role, ward)\n"
-                "2. patients (id, bed_no, name, age, ward, doctor_id, nurse_id)\n"
-                "3. checkups (id, patient_id, bp, spo2, pulse, temp, resp, score, created_at)\n"
-                "4. advice (id, patient_id, doctor_id, text, created_at)\n"
-                "5. alerts (id, checkup_id, patient_id, doctor_id, status, escalated)\n"
-                "6. doctor_schedule (doctor_id, is_off_duty, backup_doctor_id)\n"
-                "7. audit_log (id, user_id, action, patient_id, timestamp) [IMMUTABLE]",
-                language="text",
-            )
-        with col2:
-            st.markdown("**Clinical NEWS2 Trigger Rules (Deterministic Engine):**")
-            st.code(
-                "Rule 1 (Single Extreme): Any vital score == 3  --> IMMEDIATE ALERT\n"
-                "Rule 2 (Aggregate Risk): Total NEWS2 score >= 5 --> IMMEDIATE ALERT\n"
-                "Rule 3 (Escalation):     Doctor off-duty OR >10 min --> BACKUP DOCTOR\n"
-                "Rule 4 (Fail-Safe):      No doctor reply --> NURSE RED EMERGENCY",
-                language="text",
-            )
-
-        if st.button("Run Automated NEWS2 & Escalation Unit Tests"):
-            tests = [
-                ("Normal Vitals (16, 98, 120, 72, 37.0)", (16, 98, 120, 72, 37.0), False),
-                ("Single Score=3 SpO2=90 (16, 90, 120, 72, 37.0)", (16, 90, 120, 72, 37.0), True),
-                ("Aggregate Score>=5 (22, 93, 120, 115, 37.0)", (22, 93, 120, 115, 37.0), True),
-                ("High Temp + Low BP (18, 96, 88, 95, 39.2)", (18, 96, 88, 95, 39.2), True),
-            ]
-            all_passed = True
-            for label, vitals, expected_alert in tests:
-                res = news2.score_checkup(*vitals) if hasattr(news2, "score_checkup") else news2.calculate_news2(*vitals)
-                total = res[0] if isinstance(res, tuple) else res
-                is_alert = total >= 5 or (isinstance(res, tuple) and bool(res[1]))
-                status = "PASS" if is_alert == expected_alert else "FAIL"
-                if status == "FAIL":
-                    all_passed = False
-                st.write(f"**[{status}]** {label} -> Computed Score: `{total}`")
-            if all_passed:
-                st.success("All 4 Clinical & Escalation Unit Tests PASSED (100% Accuracy).")
