@@ -194,6 +194,17 @@ st.markdown(
             border: 1px solid rgba(34, 211, 238, 0.35);
         }
 
+        /* Login Holographic Backdrop + Glass Box */
+        .login-glass-card {
+            background: rgba(7, 19, 34, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 211, 238, 0.36);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+            margin-bottom: 12px;
+        }
+
         /* Bento Command Deck */
         .bento-grid {
             display: grid;
@@ -258,8 +269,8 @@ st.markdown(
         }
 
         div[data-testid="stForm"], div[data-testid="stDataFrame"] {
-            background-color: #081320;
-            border: 1px solid rgba(56, 189, 248, 0.18);
+            background-color: rgba(8, 19, 32, 0.92);
+            border: 1px solid rgba(56, 189, 248, 0.24);
             border-radius: 14px;
             padding: 10px;
         }
@@ -818,19 +829,117 @@ def render_command_deck(title_name, subtitle_text, patients_count, open_alerts_c
 
 
 # ---------- login ----------
+def render_login_backdrop():
+    """Holographic Zero-Trust Medical Network scene behind the login box."""
+    html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: transparent; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        .net-wrap {
+          position: relative;
+          border-radius: 18px;
+          overflow: hidden;
+          border: 1px solid rgba(34, 211, 238, 0.34);
+          background:
+            radial-gradient(circle at 50% 48%, rgba(34, 211, 238, 0.24), transparent 52%),
+            linear-gradient(135deg, #04101f 0%, #072238 50%, #041222 100%);
+          padding: 12px;
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+        .net-svg { width: 100%; height: 225px; display: block; }
+        .pulse-node {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: nodePulse 2.4s ease-in-out infinite;
+        }
+        @keyframes nodePulse {
+          0%, 100% { transform: scale(1); opacity: 0.85; }
+          50% { transform: scale(1.08); opacity: 1; }
+        }
+        .net-caption {
+          position: absolute; left: 16px; bottom: 12px;
+          font-size: 0.74rem; font-weight: 700; color: #bae6fd;
+          background: rgba(4, 16, 31, 0.78); border: 1px solid rgba(34, 211, 238, 0.32);
+          padding: 4px 10px; border-radius: 999px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="net-wrap">
+        <svg class="net-svg" viewBox="0 0 920 225" fill="none">
+          <!-- Circuit lines -->
+          <path d="M135 112 H285 L340 78 H395" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.8"/>
+          <path d="M190 54 H310 L375 95" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M210 176 H330 L395 140" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M785 112 H635 L580 78 H525" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.8"/>
+          <path d="M730 54 H610 L545 95" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M710 176 H590 L525 140" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+
+          <!-- Left HUD panels (Nurse / Records) -->
+          <rect x="42" y="26" width="135" height="62" rx="8" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <line x1="56" y1="45" x2="155" y2="45" stroke="#67e8f9" stroke-width="2"/>
+          <line x1="56" y1="58" x2="132" y2="58" stroke="#67e8f9" stroke-opacity="0.6" stroke-width="2"/>
+          <circle cx="162" cy="74" r="7" stroke="#67e8f9" stroke-width="1.6"/>
+
+          <rect x="48" y="138" width="150" height="64" rx="8" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <path d="M64 170 H88 L96 154 L106 184 L115 166 H148" stroke="#67e8f9" stroke-width="2"/>
+
+          <!-- Center Zero-Trust Cube -->
+          <g class="pulse-node">
+            <polygon points="460,24 536,66 536,154 460,196 384,154 384,66"
+                     fill="rgba(34,211,238,0.14)" stroke="#67e8f9" stroke-width="2.2"/>
+            <polyline points="384,66 460,108 536,66" stroke="#a5f3fc" stroke-width="1.6"/>
+            <line x1="460" y1="108" x2="460" y2="196" stroke="#a5f3fc" stroke-width="1.6"/>
+            <!-- Heart icon -->
+            <path d="M424 114 C424 107 434 107 437 113 C440 107 450 107 450 114 C450 123 437 132 437 132 C437 132 424 123 424 114 Z"
+                  fill="#67e8f9" fill-opacity="0.85"/>
+            <!-- Shield + cross -->
+            <path d="M493 102 L512 109 V123 C512 132 503 138 493 142 C483 138 474 132 474 123 V109 Z"
+                  fill="rgba(14,165,233,0.35)" stroke="#a5f3fc" stroke-width="1.8"/>
+            <path d="M493 113 V129 M485 121 H501" stroke="#ffffff" stroke-width="2.2"/>
+          </g>
+
+          <!-- Hex base -->
+          <polygon points="415,204 440,192 480,192 505,204 480,216 440,216"
+                   stroke="#22d3ee" stroke-opacity="0.65" fill="rgba(34,211,238,0.1)"/>
+
+          <!-- Right HUD panels (Doctor / Encrypted Telemetry) -->
+          <rect x="742" y="26" width="136" height="62" rx="8" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <rect x="756" y="42" width="32" height="28" rx="4" stroke="#67e8f9" stroke-width="1.6"/>
+          <line x1="802" y1="48" x2="862" y2="48" stroke="#67e8f9" stroke-width="2"/>
+          <line x1="802" y1="62" x2="844" y2="62" stroke="#67e8f9" stroke-opacity="0.6" stroke-width="2"/>
+
+          <rect x="722" y="138" width="154" height="64" rx="8" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-opacity="0.7"/>
+          <rect x="738" y="152" width="18" height="14" rx="3" stroke="#a5f3fc" stroke-width="1.6"/>
+          <line x1="766" y1="162" x2="858" y2="162" stroke="#67e8f9" stroke-width="2"/>
+          <line x1="766" y1="178" x2="832" y2="178" stroke="#67e8f9" stroke-opacity="0.6" stroke-width="2"/>
+        </svg>
+        <div class="net-caption">Zero-Trust Medical Telemetry • RLS &amp; NEWS2 Active</div>
+      </div>
+    </body>
+    </html>
+    """
+    components.html(html, height=245, scrolling=False)
+
+
 def login_screen():
     banner(
         "CareLink Clinical OS",
         "Cloud-Based Patient Handling System • ACL, NEWS2 Escalation & WhatsApp Alerts",
         chip="Zero-Trust Ready",
     )
+    render_login_backdrop()
+    st.write("")
     _, c, _ = st.columns([1, 1.25, 1])
     with c:
         st.markdown(
             """
-            <div class="section-card">
+            <div class="login-glass-card">
                 <div class="section-label">Sign In to Workspace</div>
-                <div style="font-size:0.86rem;color:#94a3b8;">
+                <div style="font-size:0.84rem;color:#94a3b8;">
                     Role-scoped access for Nurses, Doctors, Administrators, and Patients.
                 </div>
             </div>
