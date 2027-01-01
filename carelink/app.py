@@ -24,7 +24,10 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .stApp {
-            background: radial-gradient(circle at 12% 8%, #0d2430 0%, #070b14 48%, #05080f 100%);
+            background:
+                radial-gradient(900px 420px at 8% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
+                radial-gradient(760px 380px at 95% 0%, rgba(14, 165, 233, 0.12), transparent 55%),
+                #070b14 !important;
             color: #f1f5f9;
         }
         .block-container {
@@ -43,7 +46,8 @@ st.markdown(
         /* Top Command Header */
         .cl-header {
             background: linear-gradient(120deg, #0b192c 0%, #0e2a36 55%, #0b3b36 100%);
-            border: 1px solid rgba(16, 185, 129, 0.28);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            backdrop-filter: blur(10px);
             color: #f8fafc;
             border-radius: 16px;
             padding: 20px 26px;
@@ -78,12 +82,19 @@ st.markdown(
 
         /* KPI Cards */
         .stat-box {
-            background: #0e1626;
-            border: 1px solid rgba(148, 163, 184, 0.18);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(17, 27, 46, 0.96) 0%, rgba(11, 18, 32, 0.98) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.16);
             border-top: 3px solid #10b981;
             border-radius: 14px;
             padding: 16px 18px;
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+            transition: all 0.16s ease;
+        }
+        .stat-box:hover {
+            border-color: rgba(52, 211, 153, 0.45);
+            transform: translateY(-1px);
         }
         .stat-title {
             font-size: 0.72rem;
@@ -150,6 +161,26 @@ st.markdown(
             font-size: 0.78rem;
             color: #94a3b8;
             margin-top: 4px;
+        }
+        .sidebar-meta {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+        .role-pill {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.35);
         }
 
         div[data-testid="stForm"], div[data-testid="stDataFrame"] {
@@ -705,7 +736,30 @@ def admin_view(sb, me):
     admin = svc()
 
     with t1:
-        st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
+        users_df = pd.DataFrame(users)
+        if not users_df.empty:
+            q = st.text_input("Search staff by name, role, or ward", placeholder="e.g. Dr., Ward A, nurse")
+            filtered = users_df
+            if q.strip():
+                ql = q.strip().lower()
+                filtered = users_df[
+                    users_df["full_name"].fillna("").str.lower().str.contains(ql)
+                    | users_df["role"].fillna("").str.lower().str.contains(ql)
+                    | users_df["ward"].fillna("").str.lower().str.contains(ql)
+                ]
+            view_cols = [c for c in ["full_name", "role", "ward", "whatsapp_phone", "active"] if c in filtered.columns]
+            st.dataframe(
+                filtered[view_cols].rename(columns={
+                    "full_name": "Staff Member",
+                    "role": "Role",
+                    "ward": "Ward",
+                    "whatsapp_phone": "WhatsApp",
+                    "active": "Active",
+                }),
+                hide_index=True,
+                use_container_width=True,
+            )
+
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
             c = st.columns(5)
@@ -893,9 +947,20 @@ else:
             """,
             unsafe_allow_html=True,
         )
-        st.caption("SIGNED-IN PATIENT" if me["role"] == "patient" else "SIGNED-IN STAFF MEMBER")
-        st.markdown(f"**{me['full_name']}**")
-        st.caption(f"{me['role'].title()} workspace")
+        st.markdown(
+            f"""
+            <div class="sidebar-meta">
+                <div style="font-size:0.68rem;letter-spacing:0.08em;color:#64748b;font-weight:700;">
+                    {"SIGNED-IN PATIENT" if me["role"] == "patient" else "SIGNED-IN STAFF MEMBER"}
+                </div>
+                <div style="font-weight:800;font-size:0.96rem;color:#f8fafc;margin-top:4px;">
+                    {me['full_name']}
+                </div>
+                <div class="role-pill">{me['role'].title()} workspace</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.markdown("---")
         if st.button("Log out", use_container_width=True):
             logout()
@@ -957,4 +1022,3 @@ else:
                 st.write(f"**[{status}]** {label} -> Computed Score: `{total}`")
             if all_passed:
                 st.success("All 4 Clinical & Escalation Unit Tests PASSED (100% Accuracy).")
-
