@@ -1,4 +1,6 @@
 import threading, time, datetime as dt
+import urllib.parse
+import requests
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -37,6 +39,27 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+
+# ---------- WHATSAPP (CALLMEBOT) HELPER ----------
+def send_whatsapp_alert(phone: str, message: str) -> bool:
+    if not phone:
+        return False
+    api_key = st.secrets.get("CALLMEBOT_API_KEY", "")
+    if not api_key:
+        return False
+    clean_phone = "".join(ch for ch in str(phone) if ch.isdigit() or ch == "+")
+    url = (
+        "https://api.callmebot.com/whatsapp.php"
+        f"?phone={urllib.parse.quote(clean_phone)}"
+        f"&text={urllib.parse.quote(message)}"
+        f"&apikey={urllib.parse.quote(api_key)}"
+    )
+    try:
+        r = requests.get(url, timeout=10)
+        return r.status_code == 200
+    except Exception:
+        return False
 
 
 # ---------- background job: moves unanswered alerts to backup doctor ----------
@@ -464,6 +487,19 @@ def nurse_view(sb, me):
                 return
             if r.unsafe:
                 create_alert(svc(), p, saved["id"], r)
+                try:
+                    admin_sb = svc()
+                    doc_id = p.get("doctor_id")
+                    sched_rows = admin_sb.table("doctor_schedule").select("*").eq("doctor_id", doc_id).execute().data or []
+                    target_doc_id = doc_id
+                    if sched_rows and not sched_rows[0].get("on_duty", True) and sched_rows[0].get("backup_doctor_id"):
+                        target_doc_id = sched_rows[0]["backup_doctor_id"]
+                    doc_rows = admin_sb.table("users").select("whatsapp_phone").eq("id", target_doc_id).execute().data or []
+                    wp_phone = doc_rows[0].get("whatsapp_phone") if doc_rows else None
+                    msg = f"ALERT: {p['full_name']} ({p['ward']} Bed {p['bed_no']}) NEWS2 {r.total} - {r.summary}"
+                    send_whatsapp_alert(wp_phone, msg)
+                except Exception:
+                    pass
                 st.error(f"UNSAFE (score {r.total}). Alert sent to doctor: {r.summary}")
             else:
                 st.success(f"Saved. Safe (score {r.total}). No alert.")
@@ -626,7 +662,7 @@ def admin_view(sb, me):
     admin = svc()
 
     with t1:
-        users = sb.table("users").select("id,full_name,role,ward,telegram_chat_id,active").execute().data
+        users = sb.table("users").select("id,full_name,role,ward,telegram_chat_id,whatsapp_phone,active").execute().data
         st.dataframe(pd.DataFrame(users), hide_index=True, use_container_width=True)
         st.markdown("##### Add user")
         with st.form("adduser", clear_on_submit=True):
@@ -648,16 +684,20 @@ def admin_view(sb, me):
                 st.rerun()
             except Exception as e:
                 st.error(f"Could not create user: {e}")
-        st.markdown("##### Telegram chat id / deactivate")
+        st.markdown("##### Telegram / WhatsApp / deactivate")
         if users:
             m = {u["full_name"]: u for u in users}
             who = m[st.selectbox("User", list(m))]
             tg = st.text_input("Telegram chat id", value=who.get("telegram_chat_id") or "")
-            c1, c2 = st.columns(2)
+            wp = st.text_input("WhatsApp phone (with country code, e.g. +92300...)", value=who.get("whatsapp_phone") or "")
+            c1, c2, c3 = st.columns(3)
             if c1.button("Save Telegram id"):
-                sb.table("users").update({"telegram_chat_id": tg or None}).eq("id", who["id"]).execute()
-                st.success("Saved.")
-            if c2.button("Deactivate user" if who["active"] else "Activate user"):
+                sb.table("users").update({"telegram_chat_id": tg.strip() or None}).eq("id", who["id"]).execute()
+                st.success("Telegram ID saved.")
+            if c2.button("Save / Clear WhatsApp"):
+                sb.table("users").update({"whatsapp_phone": wp.strip() or None}).eq("id", who["id"]).execute()
+                st.success("WhatsApp number updated.")
+            if c3.button("Deactivate user" if who["active"] else "Activate user"):
                 if who["id"] == me["id"]:
                     st.error("You cannot deactivate yourself.")
                 else:
@@ -698,125 +738,57 @@ def admin_view(sb, me):
 
     with t3:
         names = staff_names(sb)
-        sched = sb.table("doctor_schedule").select("*").execute().data
+        docs_list = admin.table("users").select("id,full_name").eq("role", "doctor").execute().data or []
+        doc_opts = {d["full_name"]: d["id"] for d in docs_list}
+        sched = admin.table("doctor_schedule").select("*").execute().data or []
         for s in sched:
-            c = st.columns([2, 2, 1, 1])
-            c[0].write(names.get(s["doctor_id"]))
-            others = {v: k for k, v in names.items() if "Dr" in v and k != s["doctor_id"]}
-            cur = names.get(s["backup_doctor_id"])
-            opts = list(others)
-            idx = opts.index(cur) if cur in opts else 0
-            pick = c[1].selectbox("Backup", opts, index=idx, key=f"b_{s['doctor_id']}",
-                                  label_visibility="collapsed")
-            c[2].write("On duty" if s["on_duty"] else "OFF duty")
-            if c[3].button("Save", key=f"sv_{s['doctor_id']}"):
-                sb.table("doctor_schedule").update({"backup_doctor_id": others[pick]}) \
-                    .eq("doctor_id", s["doctor_id"]).execute()
-                st.success("Backup doctor saved.")
+            c = st.columns([2, 2, 2, 1])
+            c[0].write(names.get(s["doctor_id"], s["doctor_id"]))
+            c[1].write("On Duty" if s.get("on_duty") else "Off Duty")
+            current_backup = names.get(s.get("backup_doctor_id"), "-")
+            pick = c[2].selectbox(
+                "Backup",
+                ["-"] + list(doc_opts.keys()),
+                index=(["-"] + list(doc_opts.keys())).index(current_backup) if current_backup in doc_opts else 0,
+                key=f"bk_{s['doctor_id']}",
+                label_visibility="collapsed"
+            )
+            if c[3].button("Save", key=f"save_bk_{s['doctor_id']}"):
+                admin.table("doctor_schedule").update({
+                    "backup_doctor_id": doc_opts.get(pick)
+                }).eq("doctor_id", s["doctor_id"]).execute()
+                st.success("Backup updated.")
 
     with t4:
-        names = staff_names(sb)
-        logs = sb.table("audit_log").select("*").order("created_at", desc=True).limit(200).execute().data
-        if logs:
-            pats = {p["id"]: f"{p['ward']} Bed {p['bed_no']}" for p in
-                    sb.table("patients").select("id,ward,bed_no").execute().data}
-            df = pd.DataFrame(logs)
-            df["Time"] = df["created_at"].apply(fmt_time)
-            df["User"] = df["user_id"].map(names)
-            df["Patient"] = df["patient_id"].map(pats)
-            st.dataframe(df[["Time", "User", "Patient", "action"]], hide_index=True,
-                         use_container_width=True)
-        else:
-            st.caption("No entries yet.")
+        logs = admin.table("audit_log").select("*").order("created_at", desc=True).limit(100).execute().data or []
+        st.dataframe(pd.DataFrame(logs), hide_index=True, use_container_width=True)
 
 
-# ---------- main ----------
-if "sb" not in st.session_state:
-    login_screen()
-else:
-    sb, me = st.session_state.sb, st.session_state.profile
+def main():
+    if "profile" not in st.session_state:
+        login_screen()
+        return
+
+    sb = st.session_state.get("sb") or svc()
+    me = st.session_state.profile
+
     with st.sidebar:
-        st.markdown("### 🏥 Clinical Portal")
-        st.write(f"**User:** {me['full_name']}")
-        st.info(f"**Active Role:** `{me['role'].upper()}`")
-        st.success("🔒 RLS & TLS 1.3 Verified")
-        st.divider()
-        if st.button("🚪 Logout", use_container_width=True):
+        st.markdown(f"**{me['full_name']}**  \nRole: `{me['role']}`")
+        if st.button("Log out", use_container_width=True):
             logout()
 
     if me["role"] == "patient":
         patient_view(sb, me)
-    else:
-        render_executive_dashboard(sb, me)
-        {"nurse": nurse_view, "doctor": doctor_view, "admin": admin_view}[me["role"]](sb, me)
+        return
 
-    if me["role"] == "admin":
-        st.markdown("---")
-        st.subheader("System Architecture, Database ERD & Automated Unit Tests")
-        st.info("Two-Level ACL Active: Application Role Guard + PostgreSQL Row Level Security (RLS)")
+    render_executive_dashboard(sb, me)
+    if me["role"] == "nurse":
+        nurse_view(sb, me)
+    elif me["role"] == "doctor":
+        doctor_view(sb, me)
+    elif me["role"] == "admin":
+        admin_view(sb, me)
 
-        col1, col2 = st.columns(2)
-        with col1:
-            st.markdown("**7 Normalized Cloud Tables (Supabase PostgreSQL):**")
-            st.code(
-                "1. users (id, email, full_name, role, ward)\n"
-                "2. patients (id, bed_no, name, age, ward, doctor_id, nurse_id)\n"
-                "3. checkups (id, patient_id, bp, spo2, pulse, temp, resp, score, created_at)\n"
-                "4. advice (id, patient_id, doctor_id, text, created_at)\n"
-                "5. alerts (id, checkup_id, patient_id, doctor_id, status, escalated)\n"
-                "6. doctor_schedule (doctor_id, is_off_duty, backup_doctor_id)\n"
-                "7. audit_log (id, user_id, action, patient_id, timestamp) [IMMUTABLE]",
-                language="text"
-            )
-        with col2:
-            st.markdown("**Clinical NEWS2 Trigger Rules (Deterministic Engine):**")
-            st.code(
-                "Rule 1 (Single Extreme): Any vital score == 3  --> IMMEDIATE ALERT\n"
-                "Rule 2 (Aggregate Risk): Total NEWS2 score >= 5 --> IMMEDIATE ALERT\n"
-                "Rule 3 (Escalation):     Doctor off-duty OR >10 min --> BACKUP DOCTOR\n"
-                "Rule 4 (Fail-Safe):      No doctor reply --> NURSE RED EMERGENCY",
-                language="text"
-            )
 
-        if st.button("Run Automated NEWS2 & Escalation Unit Tests"):
-            tests = [
-                ("Normal Vitals (16, 98, 120, 72, 37.0)", (16, 98, 120, 72, 37.0), False),
-                ("Single Score=3 SpO2=90 (16, 90, 120, 72, 37.0)", (16, 90, 120, 72, 37.0), True),
-                ("Aggregate Score>=5 (22, 93, 120, 115, 37.0)", (22, 93, 120, 115, 37.0), True),
-                ("High Temp + Low BP (18, 96, 88, 95, 39.2)", (18, 96, 88, 95, 39.2), True),
-            ]
-            all_passed = True
-            for label, vitals, expected_alert in tests:
-                res = news2.score_checkup(*vitals) if hasattr(news2, "score_checkup") else news2.calculate_news2(*vitals)
-                total = res[0] if isinstance(res, tuple) else res
-                is_alert = total >= 5 or (isinstance(res, tuple) and bool(res[1]))
-                status = "PASS" if is_alert == expected_alert else "FAIL"
-                if status == "FAIL":
-                    all_passed = False
-                st.write(f"**[{status}]** {label} -> Computed Score: `{total}`")
-            if all_passed:
-                st.success("All 4 Clinical & Escalation Unit Tests PASSED (100% Accuracy).")
-
-        st.markdown("#### Live Database Security & ACL Penetration Test")
-        if st.button("Simulate Unauthorized Attack (Test RLS & Immutability)"):
-            st.warning("Running 3 live security attack simulations against Cloud Database...")
-            try:
-                unauth_res = anon_client().table("patients").select("*").limit(1).execute()
-                if not unauth_res.data:
-                    st.success("[BLOCKED] Attack 1 (Anonymous Read on Patients): Denied by Supabase RLS (0 rows returned).")
-                else:
-                    st.error("[VULNERABLE] Anonymous user read patient data!")
-            except Exception as e:
-                st.success(f"[BLOCKED] Attack 1 Denied by Cloud Firewall/RLS: {type(e).__name__}")
-
-            try:
-                anon_client().table("audit_log").delete().neq("id", 0).execute()
-                st.success("[BLOCKED] Attack 2 (Audit Log Deletion): Blocked by Immutable Append-Only Policy.")
-            except Exception as e:
-                st.success(f"[BLOCKED] Attack 2 (Audit Log Deletion): Rejected by Database ACL ({type(e).__name__}).")
-
-            try:
-                anon_client().table("checkups").update({"spo2": 99}).neq("id", 0).execute()
-                st.success("[BLOCKED] Attack 3 (Medical Checkup Alteration): Blocked by Database Write-Once Policy.")
-            except Exception as e:
-                st.success(f"[BLOCKED] Attack 3 (Medical Checkup Alteration): Rejected by Database ACL ({type(e).__name__}).")
+if __name__ == "__main__":
+    main()
